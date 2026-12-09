@@ -15,7 +15,7 @@
 ### 1.1. Kế thừa (Inheritance)
 
 - **Kế thừa là gì?** Kế thừa là cơ chế cho phép một lớp mới thừa hưởng các thuộc tính và phương thức từ một lớp có sẵn. Bên cạnh đó, mở rộng thêm thành viên mới hoặc ghi đè hành vi của lớp gốc [1]. Lớp thừa hưởng gọi là lớp con (subclass / derived class), còn lớp được lớp khác thừa hưởng gọi là lớp cha (superclass / base class).
-- **Kế thừa giải quyết những vấn đề gì?** Kế thừa giúp tái sử dụng mã nguồn của một lớp có sẵn mà không phải viết lại hay gỡ lỗ, tổ chức các lớp theo hệ thống phân cấp, và hỗ trợ đa hình tại thời điểm chạy [1].
+- **Kế thừa giải quyết những vấn đề gì?** Kế thừa giúp tái sử dụng mã nguồn của một lớp có sẵn mà không phải viết lại hay gỡ lỗi, tổ chức các lớp theo hệ thống phân cấp, và hỗ trợ đa hình tại thời điểm chạy [1].
 - **Ưu điểm và nhược điểm [1]:**
   - *Ưu điểm:*
     - Tái sử dụng nhanh mã nguồn.
@@ -27,37 +27,32 @@
     - Phá vỡ tính đóng gói: Lớp cha thường định nghĩa một phần cấu trúc vật lý của lớp con)
     - Phụ thuộc chặt chẽ vào cài đặt của lớp cha: Cha thay đổi thì con phải thay đổi).
     - Hạn chế khả năng tái sử dụng: Nếu có một khía cạnh không phù hợp với vấn đề giải quyết thì phải viết lại toàn bộ lớp cha.
-- **Mối quan hệ IS-A:** Mọi đối tượng thuộc lớp dẫn xuất đều có thể dùng thay thế cho lớp cơ sở trong mọi ngữ cảnh (kế thừa public) [7]. *Ví dụ:* `Dog` kế thừa `public Animal` (mọi hành vi của `Animal` đều đúng với `Dog`). *Ví dụ sai:* `Square` kế thừa `public Rectangl`, nhìn có vẻ hình vuông là một hình chữ nhật, nhưng khi thay đổi chiều cao hoặc chiều rộng trên đối tượng square thì tính độc lập giữa chiều cao và chiều rộng của rectangle bị phá vỡ [7].
+- **Mối quan hệ IS-A:** Mọi đối tượng thuộc lớp dẫn xuất đều có thể dùng thay thế cho lớp cơ sở trong mọi ngữ cảnh (kế thừa public) [7]. *Ví dụ:* `Dog` kế thừa `public Animal` (mọi hành vi của `Animal` đều đúng với `Dog`). *Ví dụ sai:* `Square` kế thừa `public Rectangle`, nhìn có vẻ hình vuông là một hình chữ nhật, nhưng khi thay đổi chiều cao hoặc chiều rộng trên đối tượng square thì tính độc lập giữa chiều cao và chiều rộng của rectangle bị phá vỡ [7].
 
-> *[Kiểm chứng: [7] Scott Meyers – Effective C++ Item 32 (Public inheritance models 'is-a', ví dụ Square/Rectangle & Bird/Penguin) | https://www.informit.com/store/effective-cpp]*
 
 ### 1.2. Thành phần / Hợp thành (Composition)
 
 - **Composition là gì?** Composition là kỹ thuật thiết kế mà trong đó một lớp mới không kế thừa lớp có sẵn, mà kết hợp hoặc chứa đối tượng trong nó, hay biến chúng thành thuộc tính `private` để tạo thành một chức năng phức tạp hơn [1], [7].
-- **Composition khác với kế thừa như thế nào?** Kế thừa là *white-box reuse* và cố định ở compile-time; ngược lại, composition là **black-box reuse** (tái sử dụng hộp đen): lớp chứa chỉ tương tác với thành phần qua giao diện công khai (`public` / abstract class), không phụ thuộc cài đặt nội bộ và có thể hoán đổi thành phần linh hoạt lúc runtime [1], [3].
+- **Composition khác với kế thừa như thế nào?** Kế thừa là *white-box reuse* và cố định ở thời điểm biên dịch. Ngược lại, composition là **black-box reuse**: lớp chứa chỉ tương tác với thành phần qua thuộc tính công khai, không phụ thuộc cài đặt bên trong và có thể thay đổi thành phần linh hoạt lúc chạy [1], [3].
 
-> *[Kiểm chứng: [1] Gamma et al. – Chương 1 (Black-box vs. White-box reuse) | https://openlibrary.org/works/OL6030812W ; [3] Head First Design Patterns – Chương 1 | https://books.google.com/books?vid=ISBN9781492078005]*
+- **Mối quan hệ HAS-A:** Mô tả một mối quan hệ kết hợp đối tượng mà trong đó có một đối tượng chứa tham chiếu đến một đối tượng khác như là một thành phần cấu tạo bên trong nó [1]. Ví dụ: một "xe" thì có một "động cơ" chứ không phải "xe" kế thừa "động cơ".
 
-- **Mối quan hệ HAS-A:** Composition biểu diễn mối quan hệ **HAS-A** (có-một) hoặc *is-implemented-in-terms-of* [7]. Ví dụ: một đối tượng `Duck` *có* một `FlyBehavior` và một `QuackBehavior` (SimUDuck) [3], hay một `Car` *có* một `Engine` thay vì `Car` kế thừa `Engine`.
 
-> *[Kiểm chứng: [7] Meyers – Item 38 (Model 'has-a' or 'is-implemented-in-terms-of' through composition) | https://www.informit.com/store/effective-cpp ; [3] Head First Design Patterns – Chương 1 (SimUDuck) | https://books.google.com/books?vid=ISBN9781492078005]*
+- **Composition hỗ trợ tái sử dụng mã nguồn như thế nào?** theo kiểu "black-box reuse" bằng cách kết hợp các đối tượng và giao tiếp qua interface [1]. Thông qua ủy quyền và chuyển tiếp mà một đối tượng có thể chứa tham chiếu và chuyển yêu cầu sang đối tượng thành phần để tận dụng chức năng mà không tạo lớp con [2].
 
-- **Composition hỗ trợ tái sử dụng mã nguồn như thế nào?** Lớp bao ngoài giữ thành phần qua biến thành viên hoặc con trỏ thông minh (`std::unique_ptr`) và sử dụng cơ chế **ủy quyền (delegation)** / **chuyển tiếp (forwarding)**: khi có yêu cầu, lớp chính gọi lại phương thức tương ứng của đối tượng thành phần [1], [2]. Nhờ vậy, nhiều lớp khác nhau có thể dùng chung một thành phần mà không cần chung cây kế thừa [3].
-
-> *[Kiểm chứng: [1] Gamma et al. – Chương 1 (Delegation) | https://openlibrary.org/works/OL6030812W ; [2] Bloch – Item 18 (Forwarding class) | https://books.google.com/books?vid=ISBN9780134685991]*
 
 ### 1.3. So sánh Composition và Inheritance
 
-> *[Kiểm chứng: [1] Gamma et al. – Chương 1 | https://openlibrary.org/works/OL6030812W ; [2] Bloch – Item 18 | https://books.google.com/books?vid=ISBN9780134685991 ; [4] C++ Core Guidelines C.120 | https://isocpp.github.io/CppCoreGuidelines/CppCoreGuidelines#c120-use-class-hierarchies-to-represent-concepts-with-inherent-hierarchical-structure-only ; [6] Refactoring.Guru | https://refactoring.guru/design-patterns]*
 
-| **Tiêu chí** | **Kế thừa (Inheritance)** | **Thành phần (Composition)** |
-| --- | --- | --- |
-| **Tái sử dụng mã nguồn (Code reuse)** | Tái sử dụng trực tiếp theo kiểu *white-box*; lớp con thừa hưởng cả phần cần lẫn phần không mong muốn từ lớp cha [1], [2]. | Tái sử dụng chọn lọc theo kiểu *black-box* qua giao diện công khai và ủy quyền (delegation), chỉ lấy đúng hành vi cần dùng [1], [2]. |
-| **Mức độ ghép nối (Coupling)** | Ghép nối rất chặt; thay đổi chi tiết cài đặt ở lớp cha có thể làm hỏng lớp con (*Fragile Base Class*) [2], [4]. | Ghép nối lỏng; lớp chứa chỉ phụ thuộc vào giao diện (abstract class) của thành phần nên ít bị ảnh hưởng khi cài đặt đổi [1], [2]. |
-| **Tính linh hoạt (Flexibility)** | Thấp; mối quan hệ lớp cha–con bị khóa cứng lúc biên dịch (compile-time), không đổi được khi đang chạy [1], [3]. | Cao; có thể tiêm (inject) hoặc thay thế đối tượng thành phần ngay tại thời điểm chạy (runtime) [1], [3]. |
-| **Khả năng mở rộng (Extensibility)** | Khó khi kết hợp nhiều chiều biến thiên độc lập vì dễ gây bùng nổ số lượng lớp con [1], [3]. | Dễ mở rộng; thêm hành vi mới chỉ cần tạo lớp cài đặt interface mới và ghép vào mà không sửa lớp hiện có [1], [6]. |
-| **Khả năng bảo trì (Maintainability)** | Cây phân cấp sâu khiến việc lần theo luồng thực thi và sửa lỗi ở lớp gốc trở nên rủi ro [2], [4]. | Mỗi thành phần nhỏ và độc lập trách nhiệm nên dễ đọc, dễ cô lập sửa lỗi; tuy nhiên có thêm mã chuyển tiếp [2], [6]. |
-| **Kiểm thử (Testing)** | Khó tách lớp con khỏi lớp cha để unit test độc lập vì hành vi gắn liền trong cùng hệ phân cấp [2], [6]. | Dễ kiểm thử đơn vị bằng cách truyền đối tượng giả lập (mock/stub) qua interface thành phần [6]. |
+
+| Tiêu chí | Composition | Inheritance 
+| :--- | :--- | :--- |
+| **Bản chất và Quan hệ** | Quan hệ **"HAS-A"** : Lắp ráp nhiều đối tượng thành phần để tạo hành vi phức tạp hơn [1], [3]. | Quan hệ **"IS-A"**: Định nghĩa một lớp mới dựa trên cài đặt của lớp cha có sẵn [1]. |
+| **Kiểu tái sử dụng và Đóng gói** | **Black-box reuse:** Chỉ tương tác qua interface chuẩn, không lộ chi tiết bên trong nên bảo toàn tính đóng gói [1]. | **White-box reuse :** Một phần cài đặt của lớp cha lộ cho lớp con thấy, làm phá vỡ tính đóng gói [1]. |
+| **Thời điểm thiết lập** | Thiết lập động lúc chạy qua tham chiếu đối tượng, có thể thay đổi phương thúc hoặc đối tượng thành phần bất kỳ lúc nào [1]. | Thiết lập tĩnh lúc biên dịch, không thể thay đổi kế thừa khi chương trình đang chạy [1]. |
+| **Phụ thuộc** | **Phụ thuộc thấp:** dựa trên interface nên ít bị ràng buộc bởi thay đổi cài đặt bên trong [1], [6]. | **Phụ thuộc chặt chẽ:** Lớp con gắn chặt với lớp cha, lớp cha thay đổi buộc lớp con thay đổi gây hạn chế tái sử dụng [1]. |
+| **Cách mở rộng chức năng** | Dùng dùng ủy quyền hoặc forwarding qua interface để mở rộng tính năng an toàn, tránh bùng nổ lớp [1], [2]. | Dùng dùng subclassing và ghi đè: Dễ sửa đổi phương thức kế thừa nhưng dễ gây bùng nổ số lượng lớp khi có nhiều tính năng [1]. |
+| **Cấu trúc hệ thống và độ phức tạp** | giữ mỗi lớp nhỏ gọn, tập trung vào một nhiệm vụ, nhưng làm nhiều đối tượng tương tác với nhau tại lúc đang chạy khiến luông chạy động khó đọc [1]. | Cú pháp trực quan, được ngôn ngữ hỗ trợ trực tiếp, nhưng dễ tạo ra cây phân lớp phức tạp, khó kiểm soát [1]. |
 
 ### 1.4. Nguyên lý Composition over Inheritance
 
