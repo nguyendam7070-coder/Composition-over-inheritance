@@ -1,0 +1,21 @@
+# Compiled binaries & build artifacts
+*.exe
+*.out
+*.o
+*.obj
+*.pdb
+
+# Office temporary / lock files
+~$*.docx
+~$*.doc
+*.tmp
+
+# Python cache
+__pycache__/
+*.py[cod]
+
+# IDE / OS files
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
