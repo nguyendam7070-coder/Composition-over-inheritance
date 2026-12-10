@@ -5,9 +5,7 @@
 - **Mã số sinh viên (MSSV):** 25120393
 - **Lớp:** 25CTT5
 - **Ngôn ngữ cài đặt:** C++ (C++17)
-- **Ngày hoàn thành:** 09/12/2026
-- **Ghi chú kiểm chứng:** Các dòng ghi chú màu xanh xám dạng *[Kiểm chứng: ...]* được chèn tạm để bạn đối chiếu lại tài liệu gốc và xóa trước khi xuất PDF nộp bài.
-
+- **Ngày hoàn thành:** 12/12/2026
 ---
 
 ## Phần 1 – Các khái niệm nền tảng
@@ -67,7 +65,7 @@
 - **1. Mô tả bài toán:** Một hệ thống bán hàng cần có nhiều hình thức thanh toán khác nhau: Thẻ tín dụng (`CreditCard`), Thẻ ghi nợ (`DebitCard`), Quét mã QR (`QRPayment`) và Tiền mặt (`Cash`).
 - **2. Thiết kế sử dụng kế thừa:** Tạo lớp cha `Order` chứa thông tin giỏ hàng và tổng tiền, sau đó tạo các lớp con `CreditCardOrder`, `DebitCardOrder`, `QROrder`, `CashOrder` kế thừa `Order` và ghi đè hàm `pay()`.
 - **3. Hạn chế của thiết kế kế thừa:** Vi phạm IS-A: Một đơn hàng không phải là một thẻ tín dụng [7]. Nếu người dùng muốn đổi phương thức thanh toán ngay tại runtime thì hệ thống không thể chuyển đổi giữa hai đối tượng mà phải tạo lại cả đối tượng `Order` [1], [3]. Bên cạnh đó, nếu thêm một số loại đơn hàng như `OnlineOrder` và `StoreOrder`, số lớp con nhân lên thành 2 × 4 = 8 lớp.
-- **4. Thiết kế thay thế sử dụng composition:** Tách phần phương thức thanh toán thành lớp trừu tượng `PaymentMethod` (với `virtual bool pay(double amount) = 0;`) và 4 lớp cài đặt độc lập. Lớp `Order` chỉ giữ một con trỏ `PaymentMethod* paymentMethods` (giải phóng ở hàm hủy `~Order()`) và ủy quyền cho thành viên này thực thi khi gọi `checkout()` [1], [6].
+- **4. Thiết kế thay thế sử dụng composition:** Tách phần phương thức thanh toán thành lớp trừu tượng `PaymentMethod` (với `virtual bool pay(double amount) = 0;`) và 4 lớp cài đặt độc lập. Lớp `Order` chỉ giữ một con trỏ `PaymentMethod* paymentMethod` (giải phóng ở hàm hủy `~Order()`) và ủy quyền cho thành viên này thực thi khi gọi `checkout()` [1], [6].
 - **5. So sánh và đánh giá:** 
     - Composition phù hợp hơn hẳn vì có mối quan hệ HAS-A được thể hiện rõ (`Order` thì có `PaymentMethod`), cho phép khách hàng đổi phương thức thanh toán lúc chạy, và thêm phương thức mới (ví điện tử, ...) mà không cần sửa lớp `Order` [3], [6]. 
     - *Đánh đổi:* phải định nghĩa thêm interface `PaymentMethod` và quản lý con trỏ đa hình; nếu hệ thống chỉ hỗ trợ cố định 1 hình thức thanh toán duy nhất thì cách này sẽ hơi dài dòng.
@@ -76,10 +74,10 @@
 
 - **1. Mô tả bài toán:** Ứng dụng cần gửi cảnh báo hệ thống tới người dùng qua `Email`, `SMS`, `PushNotification`, và cho phép gửi qua nhiều kênh.
 - **2. Thiết kế sử dụng kế thừa:** Tạo lớp cơ sở `Notifier` với `send()`, rồi tạo lớp con `EmailNotifier`, `SMSNotifier`, `PushNotifier`. Khi cần gửi nhiều kênh cùng lúc, phải tạo thêm các lớp kết hợp như `EmailAndSMSNotifier`, `EmailAndPushNotifier`, `AllChannelsNotifier`.
-- **3. Hạn chế của thiết kế kế thừa:** bùng nổ lớp con: $2^n - 1$ tổ hợp cho $n$ kênh, và lặp lại mã nguồn gửi tin ở các lớp tổ hợp [1], [3]. Nếu thêm kênh `Zalo` hoặc `Slack`, số lớp con tăng theo cấp số nhân.
+- **3. Hạn chế của thiết kế kế thừa:** Bùng nổ lớp con: $2^n - 1$ tổ hợp cho $n$ kênh, và lặp lại mã nguồn gửi tin ở các lớp tổ hợp [1], [3]. Nếu thêm kênh `Zalo` hoặc `Slack`, số lớp con tăng theo cấp số nhân.
 - **4. Thiết kế thay thế sử dụng composition:** Định nghĩa giao diện `Notifier` với `virtual void send(const std::string& msg) = 0;`. Lớp `NotificationService` chứa một danh sách `std::vector<Notifier*> channels` và khi gửi chỉ cần duyệt vòng lặp gọi `channel->send(msg)` [1], [6].
 - **5. So sánh và đánh giá:** 
-    - Composition giúp tránh bùng nổ lớp con(chỉ cần n cho n kênh), cho phép bật/tắt kênh gửi linh hoạt lúc runtime.
+    - Composition giúp tránh bùng nổ lớp con (chỉ cần $n$ lớp cho $n$ kênh), cho phép bật/tắt kênh gửi linh hoạt lúc runtime.
     - *Đánh đổi:* tốn thêm chi phí quản lý danh sách đối tượng và cấp phát động nếu ứng dụng chỉ gửi qua đúng 1 kênh cố định.
 
 ### Ví dụ 3: Đặt đồ uống + Topping (F&B - bán lẻ).
@@ -234,15 +232,14 @@ Jelly: 7000 đ
 
 - **1. Fragile Base Class Problem:** Khi lớp con kế thừa và ghi đè các phương thức của lớp cha, lớp con bị phụ thuộc vào cách các phương thức trong lớp cha gọi lẫn nhau. Chỉ cần có thay đổi nhỏ về cài đặt nội bộ ở lớp cha cũng có thể phá vỡ hành vi của lớp con dù mã nguồn lớp con không thay đổi [2].
 
-- **2. Bùng nổ lớp con (Subclass Explosion):** Xảy ra khi một đối tượng cần kết hợp nhiều đặc điểm hoặc tính năng độc lập với nhau (ví dụ: quán có M đồ uống, N topping). Nếu dùng kế thừa, ta buộc phải tạo ra lớp con cho từng cặp kết hợp ($M \times N$ lớp), khiến số lượng lớp tăng vọt và mã nguồn bị trùng lặp [1], [3].
+- **2. Bùng nổ lớp con (Subclass Explosion):** Xảy ra khi một đối tượng cần kết hợp nhiều đặc điểm hoặc tính năng độc lập với nhau (ví dụ: quán có $M$ đồ uống và $N$ kích cỡ). Nếu dùng kế thừa, ta buộc phải tạo ra lớp con cho từng cặp kết hợp ($M \times N$ lớp), khiến số lượng lớp tăng vọt và mã nguồn bị trùng lặp [1], [3].
 
 
 - **3. Vi phạm Nguyên lý Thay thế Liskov (LSP) và quan hệ IS-A không phù hợp:** Lạm dụng kế thừa chỉ để tái sử dụng mã khiến lớp con kế thừa cả những phương thức không hợp nghĩa (ví dụ kinh điển `Stack` kế thừa `Vector` trong Java cho phép chèn/xóa phần tử tại vị trí bất kỳ, phá vỡ quy tắc LIFO [2]; hoặc `Square` kế thừa `Rectangle` trong C++ làm hỏng bất biến khi gọi `setWidth()` [7]). Khi đó, dùng lớp con thay cho lớp cha sẽ gây sai logic.
 
 ### 3.2. Nghiên cứu tình huống và Tái cấu trúc: Fragile Base Class Problem 
-```text
-* Ý tưởng được tham khảo từ sách Effective Java (joshua Bloch) - Item 18 [2]
-```
+
+> *Ý tưởng được tham khảo từ sách Effective Java (Joshua Bloch) – Item 18 [2].*
 
 - **1. Thiết kế ban đầu gặp vấn đề (dùng kế thừa):** Xây dựng lớp `CountingSetInherited` kế thừa `public SimpleSet` nhằm đếm tổng số lần phần tử được thêm vào thông qua hai hàm `add(int)` và `addAll(vector<int>)`. Để đếm đủ mọi trường hợp, `CountingSetInherited` ghi đè cả `add()` lẫn `addAll()`.
 
@@ -257,7 +254,7 @@ classDiagram
         +size() size_t
     }
     class CountingSetInherited {
-        -int addCount_
+        -int addCount
         +add(int value) void
         +addAll(vector~int~ values) void
         +getAddCount() int
@@ -335,7 +332,7 @@ public:
 
     void addAll(const std::vector<int>& values) override {
         addCount += static_cast<int>(values.size());
-        SimpleSet::addAll(values); // lúc này SimpleSet::addAll() lại gọi về CountingSetInherited::add(0)
+        SimpleSet::addAll(values); // lúc này SimpleSet::addAll() lại gọi về CountingSetInherited::add(v)
     }
 
     int getAddCount() const { 
@@ -382,7 +379,7 @@ int main() {
 
     CountingSetComposed goodSet;
     goodSet.addAll(input);
-    std::cout << "[Composition] số phần tử thực thế: " << goodSet.size()
+    std::cout << "[Composition] số phần tử thực tế: " << goodSet.size()
               << " | getAddCount() = " << goodSet.getAddCount()
               << "\n";
 
@@ -397,7 +394,7 @@ int main() {
 Họ và tên: Đàm Trung Nguyên | MSSV: 25120393
 === Fragile Base Class vs Composition ===
 [Kế thừa] số phần tử thực tế: 3 | getAddCount() = 6
-[Composition] số phần tử thực thế: 3 | getAddCount() = 3
+[Composition] số phần tử thực tế: 3 | getAddCount() = 3
 ```
 
 - **4. Đánh giá cải thiện và sự đánh đổi:**
@@ -410,41 +407,86 @@ Họ và tên: Đàm Trung Nguyên | MSSV: 25120393
 
 ### 4.1. Composition có luôn tốt hơn kế thừa không? Tại sao?
 
-**Không.** Composition không phải lúc nào cũng tốt hơn inheritance. Nếu vấn đề có mô hình phân cấp, và lớp con thật sự là một "lớp cha" thì việc sử dụng kế thừa phù hợp hơn composition, bởi kế thừa giúp mã nguồn ngắn gọn, tránh việc lặp lại hàm và thể hiện rõ cấu trúc phân cấp. [4], [7]. 
+**Không.** Composition không phải lúc nào cũng tốt hơn inheritance. Nếu vấn đề có mô hình phân cấp, và lớp con thật sự là một "lớp cha" thì việc sử dụng kế thừa phù hợp hơn composition, bởi kế thừa giúp mã nguồn ngắn gọn, tránh việc lặp lại hàm và thể hiện rõ cấu trúc phân cấp [4], [7]. 
  - Lấy ví dụ trong thực tế, ta có `hình tròn` là một `shape` thật sự (tức mối quan hệ IS-A bền vững), ta không bao giờ biến hình tròn thành các hình học khác trong lúc chạy. 
  - Hay trong C++, ta có hệ thống ngoại lệ - exceptions: xét đoạn mã ví dụ [4]:
  ```cpp
-class invalidFunds : public std::runtime_error {
+class InvalidFundsException : public std::runtime_error {
 public:
-    invalidFunds() : std::runtime_error("Số dư không đủ!") {}
-}
+    InvalidFundsException() : std::runtime_error("Số dư không đủ!") {}
+};
  ```
- Ở đây, invalidFunds
+ Ở đây, `InvalidFundsException` (lỗi số dư không đủ) thật sự là một lỗi khi chương trình đang chạy (`std::runtime_error`), nó có đủ tính chất của `std::runtime_error` như `throw`, `catch`,... vậy nên ta chỉ cần viết `catch (const std::exception& e)` là đã có thể bắt được mọi loại lỗi con. Còn nếu dùng composition chứa `std::runtime_error` mà không kế thừa thì lệnh `catch (const std::exception& e)` sẽ bỏ sót lỗi.
 
-
-> *[Kiểm chứng: [4] C++ Core Guidelines C.120 | https://isocpp.github.io/CppCoreGuidelines/CppCoreGuidelines#c120-use-class-hierarchies-to-represent-concepts-with-inherent-hierarchical-structure-only ; [7] Meyers – Item 32 | https://www.informit.com/store/effective-cpp]*
 
 ### 4.2. Nhược điểm của composition là gì?
 
-- **Tăng mã chuyển tiếp (forwarding boilerplate):** Lớp bao ngoài phải viết lại các hàm ủy quyền sang đối tượng thành phần [2].
-- **Quản lý vòng đời và cấp phát bộ nhớ (trong C++):** Dùng con trỏ đa hình (như `PaymentMethod*`, `Topping*`) đòi hỏi cấp phát heap (`new`), tự quản lý giải phóng bộ nhớ (`delete` trong hàm hủy để tránh rò rỉ), truyền tham số qua constructor/setter (Dependency Injection) và chi phí gọi hàm qua bảng ảo (*vtable*) [4].
+- **Phát sinh nhiều mã chuyển tiếp:** Lớp ngoài phải viết lại các hàm ủy quyền cho các đối tượng bên trong [2].
+- **Quản lý vòng đời và cấp phát bộ nhớ (C++):** Dùng con trỏ đa hình như `PaymentMethod*`, `Topping*` yêu cầu cấp phát heap (`new`), phải tự quản lý việc giải phóng bộ nhớ, truyền tham số qua constructor và chi phí gọi hàm qua bảng ảo [4].
 - **Vấn đề `SELF` khi dùng callback:** Nếu đối tượng thành phần bên trong truyền con trỏ `this` của chính nó cho một callback bên ngoài, callback đó sẽ không thấy lớp wrapper bao ngoài [2].
+- **Khó đọc và truy ngược hành vi trên mã nguồn:** Vì các hành vi chỉ hình thành khi mà các đối tượng tương tác với nhau trong lúc chạy nên nếu muốn nắm toàn bộ luồng xử lý, phải lần theo nhiều đối tượng [1].
+- **Không thể override trực tiếp các phương thức virtual hoặc truy cập vào protected của lớp thành phần:** Muốn can thiệp vào nội bộ lớp thành phần thì phải tạo lớp con trung gian [7].
 
-> *[Kiểm chứng: [2] Bloch – Item 18 (SELF problem & forwarding overhead) | https://books.google.com/books?vid=ISBN9780134685991 ; [4] C++ Core Guidelines C.120 | https://isocpp.github.io/CppCoreGuidelines/CppCoreGuidelines#c120-use-class-hierarchies-to-represent-concepts-with-inherent-hierarchical-structure-only]*
+- Ví dụ: Khi bọc lớp `SimpleSet` thành `CountingSetComposed` (Phần 3.2) chỉ để đếm số lần thêm phần tử, ta vẫn phải tự viết lại hàm chuyển tiếp `size()` chỉ để gọi `set.size()`. Nếu `SimpleSet` có thêm 20 phương thức công khai khác, ta đều phải viết lại 20 hàm chuyển tiếp tương tự và tự quản lý giải phóng con trỏ nếu cấp phát động.
+
 
 ### 4.3. Việc lạm dụng composition quá mức có thể làm thiết kế phức tạp không cần thiết không?
 
-**Có.** Nếu tách mọi hành vi đơn giản, ít thay đổi thành các interface và lớp thành phần riêng lẻ, hệ thống sẽ bị phân mảnh thành hàng loạt file và lớp nhỏ (*over-engineering*), khiến người đọc phải nhảy qua nhiều lớp ủy quyền mới hiểu được luồng chạy [1], [4]. Ví dụ: nếu một ứng dụng nhỏ chỉ có duy nhất một công thức tính thuế cố định và không có nhu cầu đổi lúc runtime, việc tạo sẵn `ITaxStrategy` cùng bộ tiêm phụ thuộc chỉ làm tăng độ phức tạp không cần thiết.
+**Có.** Nếu lạm dụng composition quá máy móc, tách mọi hành vi đơn giản thì sẽ làm hệ thống phân thành nhiều file nhỏ và lớp nhỏ, khiến việc đọc và bảo trì trở nên phức tạp [1], [4]. Việc lạm dụng các lớp bọc hoặc kết hợp nhiều thành phần nhỏ sẽ khiến việc khởi tạo trở nên phức tạp [3].
 
-> *[Kiểm chứng: [1] Gamma et al. – Chương 1 (cân bằng số lượng đối tượng và tính linh hoạt) | https://openlibrary.org/works/OL6030812W ; [4] C++ Core Guidelines C.120 | https://isocpp.github.io/CppCoreGuidelines/CppCoreGuidelines#c120-use-class-hierarchies-to-represent-concepts-with-inherent-hierarchical-structure-only]*
+- Ví dụ: Quản lý sinh viên, tính điểm trung bình bằng công thức cố định, nếu tách nhỏ thành nhiều lớp như `GradeCalculator`, `Formatter`, `Printer` rồi lắp ghép vào lớp `Student` qua nhiều con trỏ, thì thay vì có 1 lớp ngắn gọn, ta phải tạo ra nhiều lớp và tự quản lý bộ nhớ.
+
 
 ### 4.4. Khi nào kế thừa là một lựa chọn thiết kế tốt?
 
-- **Kế thừa giao diện (Interface Inheritance):** Trong C++, kế thừa một *pure abstract class* (chỉ gồm hàm thuần ảo `= 0` và `virtual` destructor) để đạt đa hình mà không kéo theo sự phụ thuộc vào chi tiết cài đặt [1], [5].
-- **Quan hệ IS-A thực sự và bền vững:** Mọi bất biến của lớp cha đều đúng với lớp con (tuân thủ LSP), và lớp con thực sự cần ghi đè các hàm `virtual` của lớp cha [4], [7]. Ví dụ: `Circle`, `Triangle` kế thừa lớp trừu tượng `Shape` (cả hai đều thực sự *là* hình học và cài đặt `area()`).
-- **Lớp cha được thiết kế và tài liệu hóa rõ ràng cho việc kế thừa** trong cùng một mô-đun do cùng nhóm kiểm soát [2].
+- Kế thừa là một lựa chọn thiết kế tốt khi nằm trong các trường hợp sau:
+    - **Kế thừa giao diện để đạt đa hình:** Trong C++, kế thừa một lớp cơ sở trừu tượng rỗng (chỉ gồm hàm thuần ảo `= 0` và `virtual` destructor) để đạt đa hình mà không phụ thuộc vào chi tiết cài đặt [1], [5].
+    - **Tồn tại quan hệ IS-A thật sự:** Kế thừa public là đúng khi mà mọi thuộc tính, phương thức được áp dụng cho lớp cha đều đúng với lớp con (Nguyên lý thay thế Liskov) và phải lưu ý khi không chỉ dựa vào trực giác đời thật. Ví dụ như hình vuông **là một** hình chữ nhật nhưng khi áp dụng vào code thì ta có thể thay đổi chiều dài và chiều rộng hình chữ nhật một cách độc lập nhưng nếu hình vuông kế thừa hình chữ nhật thì sẽ phá vỡ thuộc tính này [7].
+    - **Cần định nghĩa khung thuật toán và để lớp con tùy chọn từng bước:** Phù hợp với Template Method (cha kiểm soát trình tự, con thực hiện chi tiết) và Factory Method (ủy quyền khởi tạo đối tượng cho lớp con) [6].
+    - **Có cấu trúc phân cấp tự nhiên:** Chỉ nên xây dựng cây phân cấp lớp khi mà bản thân bài toán có cấu trúc phân cấp rõ ràng và cần đa hình động [4].
+    - Ví dụ: Hệ thống tính diện tích hình học [7]:
+```cpp
+#include <iostream>
+#include <vector>
 
-> *[Kiểm chứng: [1] Gamma et al. – Program to an interface | https://openlibrary.org/works/OL6030812W ; [2] Bloch – Item 18 | https://books.google.com/books?vid=ISBN9780134685991 ; [4] C++ Core Guidelines C.120 | https://isocpp.github.io/CppCoreGuidelines/CppCoreGuidelines#c120-use-class-hierarchies-to-represent-concepts-with-inherent-hierarchical-structure-only ; [7] Meyers – Item 32 | https://www.informit.com/store/effective-cpp]*
+// lớp thuần ảo
+class Shape {
+public:
+    virtual ~Shape() = default;
+    virtual double area() const = 0;
+};
+
+// IS-A: Circle là một shape
+class Circle : public Shape {
+    double radius;
+public:
+    explicit Circle(double r) : radius(r) {}
+    double area() const override {
+        return 3.14159 * radius * radius;
+    }
+};
+
+// IS-A: Rectangle là một shape
+class Rectangle : public Shape {
+    double width, height;
+public:
+    Rectangle(double w, double h) : width(w), height(h) {}
+    double area() const override {
+        return width * height;
+    }
+};
+
+// làm việc đa hình qua shape mà không cần biết lớp cụ thể
+double totalArea(const std::vector<Shape*>& shapes) {
+    double sum = 0.0;
+    for (const Shape* s : shapes) {
+        sum += s->area();
+    }
+    return sum;
+}
+```
+ - Dùng kế thừa là hợp lý vì mọi lớp dẫn xuất đều thỏa mãn `area()`, có thể mở rộng thêm mà không ảnh hưởng đến `totalArea`.
+
 
 ### 4.5. Composition liên quan như thế nào đến các mẫu thiết kế Strategy và Decorator?
 
@@ -496,7 +538,7 @@ public:
 ```text
 I used AI tools for this assignment.
 Tools used: Antigravity AI Assistant
-How I used them (1-3 sentences): I used AI to organize the report outline, verify C++ code compilation and formatting, and look up official documentation links. I reviewed all cited references, compiled and ran all submitted C++ code myself, and wrote Part 5 in my own words.
+How I used them (1-3 sentences): I used AI to organize the report outline, explain OOP concepts, summarize reference materials, and search for official documentation. I also used it to fix spelling and wording issues, as well as to verify C++ code compilation.
 I checked all references and ran all submitted code. Part 5 is my own writing.
 Name / Student ID / Date: Dam Trung Nguyen / 25120393 / 09/12/2026
 ```
