@@ -14,7 +14,7 @@
 
 ### 1.1. Kế thừa (Inheritance)
 
-- **Kế thừa là gì?** Kế thừa là cơ chế cho phép một lớp mới thừa hưởng các thuộc tính và phương thức từ một lớp có sẵn. Bên cạnh đó, mở rộng thêm thành viên mới hoặc ghi đè hành vi của lớp gốc [1]. Lớp thừa hưởng gọi là lớp con (subclass / derived class), còn lớp được lớp khác thừa hưởng gọi là lớp cha (superclass / base class).
+- **Kế thừa là gì?** Kế thừa là cơ chế cho phép một lớp mới thừa hưởng các thuộc tính và phương thức từ một lớp có sẵn. Bên cạnh đó, mở rộng thêm thành viên mới hoặc ghi đè phương thức của lớp gốc [1]. Lớp thừa hưởng gọi là lớp con (subclass / derived class), còn lớp được lớp khác thừa hưởng gọi là lớp cha (superclass / base class).
 - **Kế thừa giải quyết những vấn đề gì?** Kế thừa giúp tái sử dụng mã nguồn của một lớp có sẵn mà không phải viết lại hay gỡ lỗi, tổ chức các lớp theo hệ thống phân cấp, và hỗ trợ đa hình tại thời điểm chạy [1].
 - **Ưu điểm và nhược điểm [1]:**
   - *Ưu điểm:*
@@ -24,8 +24,8 @@
     - Định nghĩa các đối tượng có chung giao diện (tính đa hình).
   - *Nhược điểm:*
     - Không thể thay đổi phần cài đặt kế thừa từ lớp cha khi đang chạy.
-    - Phá vỡ tính đóng gói: Lớp cha thường định nghĩa một phần cấu trúc vật lý của lớp con)
-    - Phụ thuộc chặt chẽ vào cài đặt của lớp cha: Cha thay đổi thì con phải thay đổi).
+    - Phá vỡ tính đóng gói: Lớp cha thường định nghĩa một phần cấu trúc vật lý của lớp con.
+    - Phụ thuộc chặt chẽ vào cài đặt của lớp cha: Cha thay đổi thì con phải thay đổi.
     - Hạn chế khả năng tái sử dụng: Nếu có một khía cạnh không phù hợp với vấn đề giải quyết thì phải viết lại toàn bộ lớp cha.
 - **Mối quan hệ IS-A:** Mọi đối tượng thuộc lớp dẫn xuất đều có thể dùng thay thế cho lớp cơ sở trong mọi ngữ cảnh (kế thừa public) [7]. *Ví dụ:* `Dog` kế thừa `public Animal` (mọi hành vi của `Animal` đều đúng với `Dog`). *Ví dụ sai:* `Square` kế thừa `public Rectangle`, nhìn có vẻ hình vuông là một hình chữ nhật, nhưng khi thay đổi chiều cao hoặc chiều rộng trên đối tượng square thì tính độc lập giữa chiều cao và chiều rộng của rectangle bị phá vỡ [7].
 
@@ -33,38 +33,33 @@
 ### 1.2. Thành phần / Hợp thành (Composition)
 
 - **Composition là gì?** Composition là kỹ thuật thiết kế mà trong đó một lớp mới không kế thừa lớp có sẵn, mà kết hợp hoặc chứa đối tượng trong nó, hay biến chúng thành thuộc tính `private` để tạo thành một chức năng phức tạp hơn [1], [7].
-- **Composition khác với kế thừa như thế nào?** Kế thừa là *white-box reuse* và cố định ở thời điểm biên dịch. Ngược lại, composition là **black-box reuse**: lớp chứa chỉ tương tác với thành phần qua thuộc tính công khai, không phụ thuộc cài đặt bên trong và có thể thay đổi thành phần linh hoạt lúc chạy [1], [3].
+- **Composition khác với kế thừa như thế nào?** Kế thừa là *white-box reuse* và cố định ở thời điểm biên dịch. Ngược lại, composition là *black-box reuse*: lớp chứa chỉ tương tác với thành phần qua phương thức công khai, không phụ thuộc cài đặt bên trong và có thể thay đổi thành phần linh hoạt lúc chạy [1], [3].
 
 - **Mối quan hệ HAS-A:** Mô tả một mối quan hệ kết hợp đối tượng mà trong đó có một đối tượng chứa tham chiếu đến một đối tượng khác như là một thành phần cấu tạo bên trong nó [1]. Ví dụ: một "xe" thì có một "động cơ" chứ không phải "xe" kế thừa "động cơ".
 
 
-- **Composition hỗ trợ tái sử dụng mã nguồn như thế nào?** theo kiểu "black-box reuse" bằng cách kết hợp các đối tượng và giao tiếp qua interface [1]. Thông qua ủy quyền và chuyển tiếp mà một đối tượng có thể chứa tham chiếu và chuyển yêu cầu sang đối tượng thành phần để tận dụng chức năng mà không tạo lớp con [2].
+- **Composition hỗ trợ tái sử dụng mã nguồn như thế nào?** Composition hỗ trợ tái sử dụng mã nguồn theo kiểu "black-box reuse" bằng cách kết hợp các đối tượng và giao tiếp qua interface [1]. Thông qua cơ chế ủy quyền và chuyển tiếp, một đối tượng có thể chứa tham chiếu và chuyển yêu cầu sang đối tượng thành phần để tận dụng chức năng mà không cần tạo lớp con [2].
 
 
 ### 1.3. So sánh Composition và Inheritance
 
-
-
-| Tiêu chí | Composition | Inheritance 
+| Tiêu chí | Composition | Inheritance |
 | :--- | :--- | :--- |
-| **Bản chất và Quan hệ** | Quan hệ **"HAS-A"** : Lắp ráp nhiều đối tượng thành phần để tạo hành vi phức tạp hơn [1], [3]. | Quan hệ **"IS-A"**: Định nghĩa một lớp mới dựa trên cài đặt của lớp cha có sẵn [1]. |
-| **Kiểu tái sử dụng và Đóng gói** | **Black-box reuse:** Chỉ tương tác qua interface chuẩn, không lộ chi tiết bên trong nên bảo toàn tính đóng gói [1]. | **White-box reuse :** Một phần cài đặt của lớp cha lộ cho lớp con thấy, làm phá vỡ tính đóng gói [1]. |
-| **Thời điểm thiết lập** | Thiết lập động lúc chạy qua tham chiếu đối tượng, có thể thay đổi phương thúc hoặc đối tượng thành phần bất kỳ lúc nào [1]. | Thiết lập tĩnh lúc biên dịch, không thể thay đổi kế thừa khi chương trình đang chạy [1]. |
-| **Phụ thuộc** | **Phụ thuộc thấp:** dựa trên interface nên ít bị ràng buộc bởi thay đổi cài đặt bên trong [1], [6]. | **Phụ thuộc chặt chẽ:** Lớp con gắn chặt với lớp cha, lớp cha thay đổi buộc lớp con thay đổi gây hạn chế tái sử dụng [1]. |
-| **Cách mở rộng chức năng** | Dùng dùng ủy quyền hoặc forwarding qua interface để mở rộng tính năng an toàn, tránh bùng nổ lớp [1], [2]. | Dùng dùng subclassing và ghi đè: Dễ sửa đổi phương thức kế thừa nhưng dễ gây bùng nổ số lượng lớp khi có nhiều tính năng [1]. |
-| **Cấu trúc hệ thống và độ phức tạp** | giữ mỗi lớp nhỏ gọn, tập trung vào một nhiệm vụ, nhưng làm nhiều đối tượng tương tác với nhau tại lúc đang chạy khiến luông chạy động khó đọc [1]. | Cú pháp trực quan, được ngôn ngữ hỗ trợ trực tiếp, nhưng dễ tạo ra cây phân lớp phức tạp, khó kiểm soát [1]. |
+| **Tái sử dụng mã nguồn** | **Black-box reuse:** Tái sử dụng qua quan hệ **"HAS-A"**, chỉ tương tác qua phương thức công khai nên bảo toàn tính đóng gói [1], [3]. | **White-box reuse:** Tái sử dụng qua quan hệ **"IS-A"**, một phần cài đặt lớp cha lộ cho lớp con thấy nên dễ phá vỡ tính đóng gói [1]. |
+| **Mức độ ghép nối** | **Ghép nối lỏng:** Phụ thuộc vào interface nên ít bị ràng buộc bởi thay đổi cài đặt bên trong thành phần [1], [6]. | **Ghép nối chặt:** Lớp con gắn chặt với lớp cha; thay đổi ở lớp cha dễ làm hỏng lớp con [1], [2]. |
+| **Tính linh hoạt** | **Thiết lập động lúc chạy:** Có thể hoán đổi phương thức hoặc đối tượng thành phần bất kỳ lúc nào qua tham chiếu hoặc con trỏ [1], [3]. | **Thiết lập tĩnh lúc biên dịch:** Không thể thay đổi mối quan hệ kế thừa khi chương trình đang chạy [1]. |
+| **Khả năng mở rộng** | Dùng ủy quyền hoặc forwarding qua interface để mở rộng tính năng an toàn, tránh bùng nổ số lượng lớp [1], [2]. | Dùng tạo lớp con và ghi đè: trực quan cho cây đơn giản nhưng dễ bùng nổ lớp con khi kết hợp nhiều tính năng [1]. |
+| **Khả năng bảo trì** | Giữ mỗi lớp nhỏ gọn, tập trung một nhiệm vụ. Tuy nhiên, có nhiều đối tượng tương tác lúc chạy nên luồng chạy động đôi khi khó theo dõi hơn [1]. | Cú pháp ngắn gọn, dễ quản lí khi phân cấp nông; nhưng cây kế thừa sâu rất khó sửa đổi và dễ phát sinh lỗi dây chuyền [1], [2]. |
+| **Kiểm thử (Testing)** | Dễ unit test độc lập: Có thể truyền đối tượng giả cài đặt cùng interface vào lớp chứa để kiểm thử riêng từng thành phần [1], [6]. | Khó test tách rời: Lớp con phụ thuộc chặt vào phương thức và thuộc tính lớp cha nên khó cô lập khi kiểm thử [1], [2]. |
 
 ### 1.4. Nguyên lý Composition over Inheritance
 
-- **Ý nghĩa của nguyên lý:** Bắt nguồn từ phát biểu kinh điển *"Favor object composition over class inheritance"* của nhóm Gang of Four [1], nguyên lý khuyến nghị lập trình viên ưu tiên ghép các đối tượng nhỏ thông qua giao diện (HAS-A) thay vì xây dựng cây kế thừa cài đặt (IS-A) để chia sẻ mã nguồn [1], [3].
-- **Vì sao nguyên lý này được khuyến nghị:** Vì phần mềm thực tế luôn thay đổi; composition kết hợp với nguyên lý lập trình hướng giao diện giúp giữ tính đóng gói, dễ thay đổi hành vi tại runtime và giảm sự phụ thuộc giữa các mô-đun [1], [3].
-- **Những vấn đề mà nguyên lý này nhằm ngăn chặn:** Phá vỡ tính đóng gói, vấn đề lớp cơ sở mong manh (*Fragile Base Class*), xung đột chữ ký phương thức khi lớp cha cập nhật, bùng nổ lớp con, và dùng sai quan hệ IS-A chỉ để mượn tạm hàm của lớp khác [1], [2].
-- **Có phải không bao giờ nên dùng kế thừa hay không?** **Không.** Kế thừa vẫn là lựa chọn đúng đắn khi tồn tại mối quan hệ IS-A thực sự có cấu trúc phân cấp tự nhiên, lớp con thực sự cần ghi đè các hàm `virtual` của lớp cha, hoặc khi dùng **kế thừa giao diện** (implementing pure abstract class trong C++) để đạt đa hình [4], [7].
-
-> *[Kiểm chứng: [1] Gamma et al. – Chương 1 | https://openlibrary.org/works/OL6030812W ; [2] Bloch – Item 18 | https://books.google.com/books?vid=ISBN9780134685991 ; [3] Freeman & Robson – Chương 1 | https://books.google.com/books?vid=ISBN9781492078005 ; [4] C++ Core Guidelines C.120 | https://isocpp.github.io/CppCoreGuidelines/CppCoreGuidelines#c120-use-class-hierarchies-to-represent-concepts-with-inherent-hierarchical-structure-only ; [7] Meyers – Item 32 | https://www.informit.com/store/effective-cpp]*
+- **Ý nghĩa của nguyên lý:** *"Favor object composition over class inheritance"* [1], nguyên lý khuyến nghị lập trình viên ưu tiên kết hợp các đối tượng nhỏ qua quan hệ HAS-A thay vì xây dựng cây kế thừa IS-A để chia sẻ mã nguồn [1], [3].
+- **Vì sao nguyên lý này được khuyến nghị:** Vì phần mềm thực tế luôn thay đổi, nên cần tính linh hoạt phương thức tại runtime. Composition giúp bảo toàn tính đóng gói, giảm sự phụ thuộc cài đặt và giữ cho các lớp nhỏ gọn và tập trung [1], [2], [3].
+- **Những vấn đề mà nguyên lý này nhằm ngăn chặn:** Phá vỡ tính đóng gói, vấn đề ràng buộc và gãy vỡ khi bảo trì, xung đột chữ ký phương thức khi lớp cha cập nhật, bùng nổ lớp con, và hạn chế khả năng tái sử dụng [1], [2].
+- **Có phải không bao giờ nên dùng kế thừa hay không?** Không! Kế thừa vẫn là lựa chọn đúng đắn khi tồn tại mối quan hệ IS-A thực sự có cấu trúc phân cấp tự nhiên, lớp con thực sự cần ghi đè các hàm ảo của lớp cha, hoặc khi cần đạt tính đa hình [1], [4], [7].
 
 ---
-
 ## Phần 2 – Ví dụ thực tiễn
 
 > *[Kiểm chứng chung Phần 2: [3] Head First Design Patterns – Chương 1 | https://books.google.com/books?vid=ISBN9781492078005 ; [5] cppreference – Derived classes | https://en.cppreference.com/w/cpp/language/derived_class ; [6] Refactoring.Guru – Strategy (C++) | https://refactoring.guru/design-patterns/strategy]*
@@ -74,7 +69,7 @@
 - **1. Mô tả bài toán:** Một hệ thống bán hàng cần xử lý thanh toán cho đơn hàng qua nhiều hình thức khác nhau: Thẻ tín dụng (`CreditCard`), Thẻ ghi nợ (`DebitCard`), Quét mã QR (`QRPayment`), và Tiền mặt (`Cash`).
 - **2. Thiết kế sử dụng kế thừa:** Tạo lớp cha `Order` chứa thông tin giỏ hàng và tổng tiền, sau đó tạo các lớp con `CreditCardOrder`, `DebitCardOrder`, `QRPaymentOrder`, `CashOrder` kế thừa `Order` và ghi đè hàm `pay()`.
 - **3. Hạn chế của thiết kế kế thừa:** Sai về mặt ngữ nghĩa (*một đơn hàng không phải là một thẻ tín dụng* — vi phạm IS-A [7]). Nếu người dùng thanh toán thất bại bằng thẻ và muốn đổi sang QR ngay trên cùng đơn hàng đó tại runtime, hệ thống không thể biến một đối tượng `CreditCardOrder` thành `QRPaymentOrder` mà phải tạo lại cả đối tượng `Order` [1], [3]. Ngoài ra, nếu thêm chiều mới (ví dụ loại đơn: `OnlineOrder`, `StoreOrder`), số lớp con nhân lên thành 2 × 4 = 8 lớp.
-- **4. Thiết kế thay thế sử dụng composition:** Tách hành vi thanh toán thành giao diện trừu tượng `IPaymentMethod` (với `virtual bool pay(double amount) = 0;`) và 4 lớp cài đặt độc lập. Lớp `Order` chỉ giữ một thành viên `std::unique_ptr<IPaymentMethod> paymentMethod_` và ủy quyền cho thành viên này thực thi khi gọi `checkout()` [1], [6].
+- **4. Thiết kế thay thế sử dụng composition:** Tách phương thức thanh toán thành giao diện trừu tượng `IPaymentMethod` (với `virtual bool pay(double amount) = 0;`) và 4 lớp cài đặt độc lập. Lớp `Order` chỉ giữ một thành viên `std::unique_ptr<IPaymentMethod> paymentMethod_` và ủy quyền cho thành viên này thực thi khi gọi `checkout()` [1], [6].
 - **5. So sánh và đánh giá:** Thiết kế composition phù hợp hơn hẳn vì đúng quan hệ nghiệp vụ (*Order HAS-A PaymentMethod*), cho phép khách hàng đổi phương thức thanh toán lúc runtime, và thêm phương thức mới (như Ví điện tử) mà không cần sửa lớp `Order` [3], [6].
 
 ### Ví dụ 2: Hệ thống gửi thông báo đa kênh (Lĩnh vực Truyền thông – Cảnh báo)
