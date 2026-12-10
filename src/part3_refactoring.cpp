@@ -41,7 +41,7 @@ public:
 
     void addAll(const std::vector<int>& values) override {
         addCount += static_cast<int>(values.size());
-        SimpleSet::addAll(values); // lúc này SimpleSet::addAll() lại gọi về CountingSetInherited::add(0)
+        SimpleSet::addAll(values); // lúc này SimpleSet::addAll() lại gọi về CountingSetInherited::add(v)
     }
 
     int getAddCount() const { 
@@ -88,7 +88,7 @@ int main() {
 
     CountingSetComposed goodSet;
     goodSet.addAll(input);
-    std::cout << "[Composition] số phần tử thực thế: " << goodSet.size()
+    std::cout << "[Composition] số phần tử thực tế: " << goodSet.size()
               << " | getAddCount() = " << goodSet.getAddCount()
               << "\n";
 
