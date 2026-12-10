@@ -27,12 +27,12 @@
     - Phá vỡ tính đóng gói: Lớp cha thường định nghĩa một phần cấu trúc vật lý của lớp con.
     - Phụ thuộc chặt chẽ vào cài đặt của lớp cha: Cha thay đổi thì con phải thay đổi.
     - Hạn chế khả năng tái sử dụng: Nếu có một khía cạnh không phù hợp với vấn đề giải quyết thì phải viết lại toàn bộ lớp cha.
-- **Mối quan hệ IS-A:** Mọi đối tượng thuộc lớp dẫn xuất đều có thể dùng thay thế cho lớp cơ sở trong mọi ngữ cảnh (kế thừa public) [7]. *Ví dụ:* `Dog` kế thừa `public Animal` (mọi hành vi của `Animal` đều đúng với `Dog`). *Ví dụ sai:* `Square` kế thừa `public Rectangle`, nhìn có vẻ hình vuông là một hình chữ nhật, nhưng khi thay đổi chiều cao hoặc chiều rộng trên đối tượng square thì tính độc lập giữa chiều cao và chiều rộng của rectangle bị phá vỡ [7].
+- **Mối quan hệ IS-A:** Mọi đối tượng thuộc lớp dẫn xuất đều có thể dùng thay thế cho lớp cơ sở trong mọi ngữ cảnh (kế thừa public) [7]. *Ví dụ:* `Dog` kế thừa `public Animal` (mọi hành vi của `Animal` đều đúng với `Dog`). *Ví dụ sai:* `Square` kế thừa `public Rectangle`, nhìn có vẻ hình vuông là một hình chữ nhật, nhưng khi thay đổi chiều cao hoặc chiều rộng trên đối tượng `Square` thì tính độc lập giữa chiều cao và chiều rộng của `Rectangle` bị phá vỡ [7].
 
 
 ### 1.2. Thành phần / Hợp thành (Composition)
 
-- **Composition là gì?** Composition là kỹ thuật thiết kế mà trong đó một lớp mới không kế thừa lớp có sẵn, mà kết hợp hoặc chứa đối tượng trong nó, hay biến chúng thành thuộc tính `private` để tạo thành một chức năng phức tạp hơn [1], [7].
+- **Composition là gì?** Composition là kỹ thuật thiết kế mà trong đó một lớp mới không kế thừa lớp có sẵn, mà kết hợp hoặc chứa đối tượng trong nó, hay lưu chúng làm thuộc tính `private` để tạo thành một chức năng phức tạp hơn [1], [7].
 - **Composition khác với kế thừa như thế nào?** Kế thừa là *white-box reuse* và cố định ở thời điểm biên dịch. Ngược lại, composition là *black-box reuse*: lớp chứa chỉ tương tác với thành phần qua phương thức công khai, không phụ thuộc cài đặt bên trong và có thể thay đổi thành phần linh hoạt lúc chạy [1], [3].
 
 - **Mối quan hệ HAS-A:** Mô tả một mối quan hệ kết hợp đối tượng mà trong đó có một đối tượng chứa tham chiếu đến một đối tượng khác như là một thành phần cấu tạo bên trong nó [1]. Ví dụ: một "xe" thì có một "động cơ" chứ không phải "xe" kế thừa "động cơ".
@@ -62,146 +62,164 @@
 ---
 ## Phần 2 – Ví dụ thực tiễn
 
-> *[Kiểm chứng chung Phần 2: [3] Head First Design Patterns – Chương 1 | https://books.google.com/books?vid=ISBN9781492078005 ; [5] cppreference – Derived classes | https://en.cppreference.com/w/cpp/language/derived_class ; [6] Refactoring.Guru – Strategy (C++) | https://refactoring.guru/design-patterns/strategy]*
+### Ví dụ 1: Hệ thống xử lý thanh toán (Tài chính – Thương mại điện tử)
 
-### Ví dụ 1: Hệ thống xử lý thanh toán (Lĩnh vực Tài chính – Thương mại điện tử)
+- **1. Mô tả bài toán:** Một hệ thống bán hàng cần có nhiều hình thức thanh toán khác nhau: Thẻ tín dụng (`CreditCard`), Thẻ ghi nợ (`DebitCard`), Quét mã QR (`QRPayment`) và Tiền mặt (`Cash`).
+- **2. Thiết kế sử dụng kế thừa:** Tạo lớp cha `Order` chứa thông tin giỏ hàng và tổng tiền, sau đó tạo các lớp con `CreditCardOrder`, `DebitCardOrder`, `QROrder`, `CashOrder` kế thừa `Order` và ghi đè hàm `pay()`.
+- **3. Hạn chế của thiết kế kế thừa:** Vi phạm IS-A: Một đơn hàng không phải là một thẻ tín dụng [7]. Nếu người dùng muốn đổi phương thức thanh toán ngay tại runtime thì hệ thống không thể chuyển đổi giữa hai đối tượng mà phải tạo lại cả đối tượng `Order` [1], [3]. Bên cạnh đó, nếu thêm một số loại đơn hàng như `OnlineOrder` và `StoreOrder`, số lớp con nhân lên thành 2 × 4 = 8 lớp.
+- **4. Thiết kế thay thế sử dụng composition:** Tách phần phương thức thanh toán thành lớp trừu tượng `PaymentMethod` (với `virtual bool pay(double amount) = 0;`) và 4 lớp cài đặt độc lập. Lớp `Order` chỉ giữ một con trỏ thành viên `PaymentMethod* paymentMethod_` (giải phóng ở hàm hủy `~Order()`) và ủy quyền cho thành viên này thực thi khi gọi `checkout()` [1], [6].
+- **5. So sánh và đánh giá:** Composition phù hợp hơn hẳn vì có mối quan hệ HAS-A được thể hiện rõ (`Order` thì có `PaymentMethod`), cho phép khách hàng đổi phương thức thanh toán lúc chạy, và thêm phương thức mới (ví điện tử, ...) mà không cần sửa lớp `Order` [3], [6]. *Đánh đổi:* phải định nghĩa thêm interface `PaymentMethod` và quản lý con trỏ đa hình; nếu hệ thống chỉ hỗ trợ cố định 1 hình thức thanh toán duy nhất thì cách này sẽ hơi dài dòng.
 
-- **1. Mô tả bài toán:** Một hệ thống bán hàng cần xử lý thanh toán cho đơn hàng qua nhiều hình thức khác nhau: Thẻ tín dụng (`CreditCard`), Thẻ ghi nợ (`DebitCard`), Quét mã QR (`QRPayment`), và Tiền mặt (`Cash`).
-- **2. Thiết kế sử dụng kế thừa:** Tạo lớp cha `Order` chứa thông tin giỏ hàng và tổng tiền, sau đó tạo các lớp con `CreditCardOrder`, `DebitCardOrder`, `QRPaymentOrder`, `CashOrder` kế thừa `Order` và ghi đè hàm `pay()`.
-- **3. Hạn chế của thiết kế kế thừa:** Sai về mặt ngữ nghĩa (*một đơn hàng không phải là một thẻ tín dụng* — vi phạm IS-A [7]). Nếu người dùng thanh toán thất bại bằng thẻ và muốn đổi sang QR ngay trên cùng đơn hàng đó tại runtime, hệ thống không thể biến một đối tượng `CreditCardOrder` thành `QRPaymentOrder` mà phải tạo lại cả đối tượng `Order` [1], [3]. Ngoài ra, nếu thêm chiều mới (ví dụ loại đơn: `OnlineOrder`, `StoreOrder`), số lớp con nhân lên thành 2 × 4 = 8 lớp.
-- **4. Thiết kế thay thế sử dụng composition:** Tách phương thức thanh toán thành giao diện trừu tượng `IPaymentMethod` (với `virtual bool pay(double amount) = 0;`) và 4 lớp cài đặt độc lập. Lớp `Order` chỉ giữ một thành viên `std::unique_ptr<IPaymentMethod> paymentMethod_` và ủy quyền cho thành viên này thực thi khi gọi `checkout()` [1], [6].
-- **5. So sánh và đánh giá:** Thiết kế composition phù hợp hơn hẳn vì đúng quan hệ nghiệp vụ (*Order HAS-A PaymentMethod*), cho phép khách hàng đổi phương thức thanh toán lúc runtime, và thêm phương thức mới (như Ví điện tử) mà không cần sửa lớp `Order` [3], [6].
-
-### Ví dụ 2: Hệ thống gửi thông báo đa kênh (Lĩnh vực Truyền thông – Cảnh báo)
+### Ví dụ 2: Hệ thống gửi thông báo đa kênh (Truyền thông)
 
 - **1. Mô tả bài toán:** Ứng dụng cần gửi cảnh báo hệ thống tới người dùng qua `Email`, `SMS`, `PushNotification`, và cho phép một cảnh báo có thể gửi đồng thời qua nhiều kênh tùy theo cấu hình người dùng.
 - **2. Thiết kế sử dụng kế thừa:** Tạo lớp cơ sở `Notifier` với `send()`, rồi tạo lớp con `EmailNotifier`, `SMSNotifier`, `PushNotifier`. Khi cần gửi nhiều kênh cùng lúc, phải tạo thêm các lớp kết hợp như `EmailAndSMSNotifier`, `EmailAndPushNotifier`, `AllChannelsNotifier`.
 - **3. Hạn chế của thiết kế kế thừa:** Gây **bùng nổ lớp con** theo tổ hợp ($2^n - 1$ tổ hợp cho $n$ kênh) và lặp lại mã nguồn gửi tin ở các lớp tổ hợp [1], [3]. Nếu thêm kênh `Zalo` hoặc `Slack`, số lớp con tăng theo cấp số nhân.
-- **4. Thiết kế thay thế sử dụng composition:** Định nghĩa giao diện `INotifier` với `virtual void send(const std::string& msg) = 0;`. Lớp `NotificationService` chứa một danh sách `std::vector<std::unique_ptr<INotifier>> channels_` (HAS-A nhiều kênh) và khi gửi chỉ cần duyệt vòng lặp gọi `channel->send(msg)` [1], [6].
-- **5. So sánh và đánh giá:** Composition loại bỏ hoàn toàn bùng nổ lớp con (chỉ cần $n$ lớp cho $n$ kênh thay vì $2^n - 1$), cho phép bật/tắt kênh gửi linh hoạt lúc runtime bằng cách thêm/xóa phần tử trong `vector` [1], [3].
+- **4. Thiết kế thay thế sử dụng composition:** Định nghĩa giao diện `INotifier` với `virtual void send(const std::string& msg) = 0;`. Lớp `NotificationService` chứa một danh sách `std::vector<INotifier*> channels_` (HAS-A nhiều kênh) và khi gửi chỉ cần duyệt vòng lặp gọi `channel->send(msg)` [1], [6].
+- **5. So sánh và đánh giá:** Composition loại bỏ hoàn toàn bùng nổ lớp con (chỉ cần $n$ lớp cho $n$ kênh thay vì $2^n - 1$), cho phép bật/tắt kênh gửi linh hoạt lúc runtime bằng cách thêm/xóa phần tử trong `vector` [1], [3]. *Đánh đổi:* tốn thêm chi phí quản lý danh sách đối tượng và cấp phát động nếu ứng dụng chỉ gửi qua đúng 1 kênh cố định.
 
-### Ví dụ 3 (Kịch bản tự chọn): Điều khiển đèn thông minh IoT (Lĩnh vực Nhà thông minh)
+### Ví dụ 3: Đặt đồ uống + Topping (F&B - bán lẻ).
 
-- **1. Mô tả bài toán:** Một chiếc đèn thông minh (`SmartLamp`) trong hệ thống IoT cần hỗ trợ nhiều giao thức truyền lệnh (`WiFi`, `Bluetooth`) và nhiều chế độ tiết kiệm điện (`Normal` giữ 100% độ sáng, `Eco` giảm còn 50% độ sáng). Người dùng có thể đổi chế độ nguồn hoặc chuyển sang Bluetooth ngay khi mạng WiFi mất.
-- **2. Thiết kế sử dụng kế thừa:** Tạo lớp cha `SmartLamp`, sau đó kế thừa thành `WiFiNormalLamp`, `WiFiEcoLamp`, `BluetoothNormalLamp`, `BluetoothEcoLamp`.
-- **3. Hạn chế của thiết kế kế thừa:** Hai trục hành vi độc lập (kết nối × chế độ nguồn) gây bùng nổ lớp con ($2 \times 2 = 4$ lớp; nếu có 4 kết nối × 4 chế độ sẽ thành 16 lớp) [1], [3]. Hơn nữa, một thiết bị vật lý đang chạy không thể đổi từ `WiFiNormalLamp` sang `BluetoothEcoLamp` lúc runtime.
-- **4. Thiết kế thay thế sử dụng composition:** Tách hai trục biến thiên thành hai giao diện: `IConnection` (`WiFiConnection`, `BluetoothConnection`) và `IPowerMode` (`NormalMode`, `EcoMode`). Lớp `SmartLamp` sở hữu hai thành phần qua `std::unique_ptr` và cung cấp hàm `setConnection()`, `setPowerMode()` để thay đổi hành vi ngay lúc runtime [1], [6].
-- **5. So sánh và đánh giá:** Composition phản ánh đúng cấu trúc phần cứng/phần mềm mô-đun của thiết bị IoT, tách biệt hoàn toàn logic truyền thông khỏi logic tính độ sáng và dễ kiểm thử từng thành phần độc lập [3], [6].
-- **6. Mã nguồn minh họa (C++17):** Đường dẫn tệp `d:\Code\OOP\REPORT\src\example3_smarthome.cpp` (biên dịch: `g++ -std=c++17 -Wall -Wextra example3_smarthome.cpp -o example3_smarthome`).
+- **1. Mô tả bài toán:** Một tiệm trà sữa cần tính tiền cho đồ uống kèm theo các loại topping (trân châu, kem cheese, thạch, ...). Khách hàng có thể chọn 0, 1 hoặc nhiều loại topping cùng lúc hay thêm một loại topping 2 lần.
+- **2. Thiết kế sử dụng kế thừa:** Tạo lớp cha `Drink` với hàm `getPrice()` và `getDescription()`. Tạo các lớp con kế thừa từ `Drink` bao gồm: `MilkTea`, `MilkTeaWithPearl`, `MilkTeaWithCheese`, `MilkTeaWithPearlAndCheese`, ...
+- **3. Hạn chế của thiết kế kế thừa:**
+  - Gây bùng nổ lớp con: với 2 loại đồ uống và 3 loại topping thì ta có tổ hợp là $2 \times 2^3 = 16$ lớp. Nếu quán có nhiều món và nhiều topping hơn thì số lớp con tăng rất nhanh.
+  - Không thể thêm bớt topping lúc đang chọn món trên app và logic tính giá một loại topping bị lặp lại ở nhiều lớp con.
+- **4. Thiết kế thay thế sử dụng composition:** Giữ `Drink` làm đại diện cho đồ uống, tách topping thành lớp trừu tượng `Topping` gồm các lớp cài đặt: `Pearl`, `Cheese`, `Jelly`. Lớp `Drink` chứa danh sách `std::vector<Topping*> toppings` (quan hệ *Drink HAS-A Toppings*) và chỉ cần duyệt danh sách để cộng dồn giá, in hóa đơn, đồng thời giải phóng bộ nhớ các topping trong hàm hủy `~Drink()`.
+- **5. So sánh và đánh giá:**
+  - Composition phù hợp hơn: chỉ cần $n$ lớp topping (không gây bùng nổ lớp con), khách hàng có thể thêm tùy ý topping lúc đang chạy và quán dễ dàng bổ sung thêm topping mới mà không cần sửa `Drink`.
+  - *Đánh đổi:* Phải định nghĩa thêm lớp cơ sở `Topping`, quản lý danh sách con trỏ và tự viết hàm hủy `~Drink()` để giải phóng bộ nhớ (cũng như khóa copy constructor / copy assignment bằng `= delete` để tránh lỗi giải phóng trùng). Nếu quán chỉ bán theo combo cố định (không cho thay đổi) thì kế thừa sẽ đơn giản hơn.
+- **6. Mã nguồn minh họa (C++17):** Đường dẫn tệp `d:\Code\OOP\REPORT\src\ex3_ordertopping.cpp` (biên dịch: `g++ -std=c++17 -Wall -Wextra ex3_ordertopping.cpp -o ex3_ordertopping`).
 
-**Tệp nguồn: example3_smarthome.cpp**
+**Tệp nguồn: ex3_ordertopping.cpp**
 
 ```cpp
-// Ho va ten: Dam Trung Nguyen
+// ex3_ordertopping.cpp
+// Họ và tên: Đàm Trung Nguyên
 // MSSV: 25120393
-// Chuong trinh minh hoa Phan 2 - Vi du 3: Thiet bi Nha thong minh (SmartLamp) su dung Composition
+// Minh họa cho: Đặt đồ uống có topping
 
 #include <iostream>
-#include <memory>
 #include <string>
-#include <utility>
+#include <vector>
 
-class IConnection {
+class Topping {
 public:
-    virtual void send(const std::string& command) const = 0;
     virtual std::string name() const = 0;
-    virtual ~IConnection() = default;
+    virtual int price() const = 0;
+    virtual ~Topping() = default;
 };
 
-class WiFiConnection : public IConnection {
+class Pearl : public Topping {
 public:
-    void send(const std::string& command) const override {
-        std::cout << "[WiFi] Gui lenh qua mang LAN: " << command << "\n";
+    std::string name() const override {
+        return "Pearl";
     }
-    std::string name() const override { return "WiFi"; }
-};
-
-class BluetoothConnection : public IConnection {
-public:
-    void send(const std::string& command) const override {
-        std::cout << "[Bluetooth] Gui lenh qua BLE tam gan: " << command << "\n";
+    int price() const override {
+        return 4000;
     }
-    std::string name() const override { return "Bluetooth"; }
 };
 
-class IPowerMode {
+class Cheese : public Topping {
 public:
-    virtual int adjustBrightness(int requested) const = 0;
-    virtual std::string name() const = 0;
-    virtual ~IPowerMode() = default;
+    std::string name() const override {
+        return "Cheese";
+    }
+    int price() const override {
+        return 8000;
+    }
 };
 
-class NormalMode : public IPowerMode {
+class Jelly : public Topping {
 public:
-    int adjustBrightness(int requested) const override { return requested; }
-    std::string name() const override { return "Normal"; }
+    std::string name() const override {
+        return "Jelly";
+    }
+    int price() const override {
+        return 7000;
+    }
 };
 
-class EcoMode : public IPowerMode {
-public:
-    int adjustBrightness(int requested) const override { return requested / 2; }
-    std::string name() const override { return "Eco (50%)"; }
-};
-
-class SmartLamp {
+class Drink {
 private:
-    std::string deviceName_;
-    std::unique_ptr<IConnection> connection_;
-    std::unique_ptr<IPowerMode> powerMode_;
+    std::string drinkName;
+    int drinkPrice;
+    std::vector<Topping*> toppings;
 
 public:
-    SmartLamp(std::string deviceName,
-              std::unique_ptr<IConnection> connection,
-              std::unique_ptr<IPowerMode> powerMode)
-        : deviceName_(std::move(deviceName)),
-          connection_(std::move(connection)),
-          powerMode_(std::move(powerMode)) {}
+    Drink(const std::string& drinkName, int drinkPrice)
+        : drinkName(drinkName), drinkPrice(drinkPrice) {}
 
-    void setConnection(std::unique_ptr<IConnection> connection) {
-        connection_ = std::move(connection);
+    Drink(const Drink&) = delete;
+    Drink& operator=(const Drink&) = delete;
+
+    // Giải phóng bộ nhớ khi các topping bị hủy
+    ~Drink() {
+        for (Topping* t : toppings) {
+            delete t;
+        }
     }
 
-    void setPowerMode(std::unique_ptr<IPowerMode> powerMode) {
-        powerMode_ = std::move(powerMode);
+    // thêm topping
+    void addTopping(Topping* topping) {
+        if (topping != nullptr) {
+            toppings.push_back(topping);
+        }
     }
 
-    void turnOn(int brightness) const {
-        int actual = powerMode_->adjustBrightness(brightness);
-        std::cout << deviceName_ << " (" << connection_->name()
-                  << ", " << powerMode_->name() << ") -> ";
-        connection_->send("TURN_ON brightness=" + std::to_string(actual) + "%");
+    // tính tổng giá
+    int totalPrice() const {
+        int total = drinkPrice;
+        for (const Topping* t : toppings) {
+            total += t->price();
+        }
+        return total;
+    }
+
+    // xuất hóa đơn
+    void printOrder() const {
+        std::cout << "Món: " << drinkName << ":" << drinkPrice << " đ\n";
+        for (const Topping* t : toppings) {
+            std::cout << t->name() << ": " << t->price() << " đ\n";
+        }
+        std::cout << "=> Tổng tiền: " << totalPrice() << " VND\n";
     }
 };
 
 int main() {
-    std::cout << "Ho ten: Dam Trung Nguyen | MSSV: 25120393\n";
-    std::cout << "=== Demo SmartLamp dung Composition ===\n";
+    std::cout << "Họ và tên: Đàm Trung Nguyên | MSSV: 25120393\n";
+    std::cout << "=== Test đặt đồ uống composition ===\n";
 
-    SmartLamp lamp("Den phong khach",
-                   std::make_unique<WiFiConnection>(),
-                   std::make_unique<NormalMode>());
-    lamp.turnOn(80);
+    Drink milkTea("Trà sữa thái xanh", 35000);
+    milkTea.addTopping(new Pearl());
+    milkTea.addTopping(new Cheese());
+    milkTea.printOrder();
 
-    std::cout << "\n-- Chuyen sang che do tiet kiem dien va Bluetooth luc runtime --\n";
-    lamp.setPowerMode(std::make_unique<EcoMode>());
-    lamp.setConnection(std::make_unique<BluetoothConnection>());
-    lamp.turnOn(80);
+    std::cout << "\n-- Khách gọi thêm thạch --\n";
+    milkTea.addTopping(new Jelly());
+    milkTea.printOrder();
 
-    return 0;
 }
 ```
 
 - **7. Kết quả chạy thực tế trên Console:**
 
-**Console Output thực tế (example3_smarthome.exe)**
+**Console Output thực tế (ex3_ordertopping.exe)**
 
 ```text
-Ho ten: Dam Trung Nguyen | MSSV: 25120393
-=== Demo SmartLamp dung Composition ===
-Den phong khach (WiFi, Normal) -> [WiFi] Gui lenh qua mang LAN: TURN_ON brightness=80%
+Họ và tên: Đàm Trung Nguyên | MSSV: 25120393
+=== Test đặt đồ uống composition ===
+Món: Trà sữa thái xanh:35000 đ
+Pearl: 4000 đ
+Cheese: 8000 đ
+=> Tổng tiền: 47000 VND
 
--- Chuyen sang che do tiet kiem dien va Bluetooth luc runtime --
-Den phong khach (Bluetooth, Eco (50%)) -> [Bluetooth] Gui lenh qua BLE tam gan: TURN_ON brightness=40%
+-- Khách gọi thêm thạch --
+Món: Trà sữa thái xanh:35000 đ
+Pearl: 4000 đ
+Cheese: 8000 đ
+Jelly: 7000 đ
+=> Tổng tiền: 54000 VND
 ```
 
 ---
@@ -376,7 +394,7 @@ Ho ten: Dam Trung Nguyen | MSSV: 25120393
 ### 4.2. Nhược điểm của composition là gì?
 
 - **Tăng mã chuyển tiếp (forwarding boilerplate):** Lớp bao ngoài phải viết lại các hàm ủy quyền sang đối tượng thành phần [2].
-- **Quản lý vòng đời và cấp phát bộ nhớ (trong C++):** Dùng con trỏ đa hình như `std::unique_ptr` đòi hỏi cấp phát heap, truyền tham số qua constructor (Dependency Injection) và chi phí gọi hàm qua bảng ảo (*vtable*) [4].
+- **Quản lý vòng đời và cấp phát bộ nhớ (trong C++):** Dùng con trỏ đa hình (như `PaymentMethod*`, `Topping*`) đòi hỏi cấp phát heap (`new`), tự quản lý giải phóng bộ nhớ (`delete` trong hàm hủy để tránh rò rỉ), truyền tham số qua constructor/setter (Dependency Injection) và chi phí gọi hàm qua bảng ảo (*vtable*) [4].
 - **Vấn đề `SELF` khi dùng callback:** Nếu đối tượng thành phần bên trong truyền con trỏ `this` của chính nó cho một callback bên ngoài, callback đó sẽ không thấy lớp wrapper bao ngoài [2].
 
 > *[Kiểm chứng: [2] Bloch – Item 18 (SELF problem & forwarding overhead) | https://books.google.com/books?vid=ISBN9780134685991 ; [4] C++ Core Guidelines C.120 | https://isocpp.github.io/CppCoreGuidelines/CppCoreGuidelines#c120-use-class-hierarchies-to-represent-concepts-with-inherent-hierarchical-structure-only]*
@@ -397,15 +415,15 @@ Ho ten: Dam Trung Nguyen | MSSV: 25120393
 
 ### 4.5. Composition liên quan như thế nào đến các mẫu thiết kế Strategy và Decorator?
 
-- **Strategy Pattern (Mẫu Chiến lược):** Sử dụng trực tiếp composition để tách một họ các thuật toán thành các lớp riêng biệt chung một giao diện; lớp ngữ cảnh (*Context*) giữ một tham chiếu tới chiến lược và ủy quyền việc thực thi, giúp hoán đổi thuật toán lúc runtime (tương tự `SmartLamp` giữ `IConnection` và `IPowerMode` ở Ví dụ 3) [1], [3], [6].
+- **Strategy Pattern (Mẫu Chiến lược):** Sử dụng trực tiếp composition để tách một họ các thuật toán thành các lớp riêng biệt chung một giao diện; lớp ngữ cảnh (*Context*) giữ một tham chiếu tới chiến lược và ủy quyền việc thực thi, giúp hoán đổi thuật toán lúc runtime (tương tự `Order` giữ `PaymentMethod` ở Ví dụ 1 hoặc `Drink` giữ danh sách `Topping` ở Ví dụ 3) [1], [3], [6].
 - **Decorator Pattern (Mẫu Trang trí):** Kết hợp composition với việc cùng cài đặt một giao diện chung: mỗi lớp trang trí bọc lấy một đối tượng thành phần bên trong, thực thi hành vi bổ sung trước hoặc sau khi chuyển tiếp lời gọi xuống đối tượng được bọc (như lớp `LoggingDecorator` bọc `INotifier` để ghi log trước khi gửi thông báo) [1], [2], [6].
 
 > *[Kiểm chứng: [1] Gamma et al. – Strategy & Decorator | https://openlibrary.org/works/OL6030812W ; [3] Head First Design Patterns – Chương 1 & 3 | https://books.google.com/books?vid=ISBN9781492078005 ; [6] Refactoring.Guru – Strategy & Decorator | https://refactoring.guru/design-patterns/strategy]*
 
 ### 4.6. Composition giúp tuân thủ Open/Closed Principle (OCP) và Dependency Inversion Principle (DIP) như thế nào?
 
-- **Tuân thủ Open/Closed Principle (OCP – Đóng với sửa đổi, mở với mở rộng):** Nhờ tách phần hành vi thay đổi ra thành thành phần riêng sau một giao diện trừu tượng, khi cần thêm tính năng mới (như thêm `ZigbeeConnection` cho `SmartLamp`), ta chỉ cần viết thêm một lớp cài đặt `IConnection` mà không phải sửa mã nguồn của `SmartLamp` [1], [6].
-- **Tuân thủ Dependency Inversion Principle (DIP – Đảo ngược phụ thuộc):** Lớp cấp cao (`SmartLamp`, `Order`) không phụ thuộc trực tiếp vào các lớp chi tiết cấp thấp (`WiFiConnection`, `CreditCardPayment`), mà cả hai cùng phụ thuộc vào một giao diện trừu tượng (`IConnection`, `IPaymentMethod`) [1], [6].
+- **Tuân thủ Open/Closed Principle (OCP – Đóng với sửa đổi, mở với mở rộng):** Nhờ tách phần hành vi thay đổi ra thành thành phần riêng sau một giao diện trừu tượng, khi cần thêm tính năng mới (như thêm topping `Pudding` cho `Drink` ở Ví dụ 3), ta chỉ cần viết thêm một lớp cài đặt `Topping` mà không phải sửa mã nguồn của `Drink` [1], [6].
+- **Tuân thủ Dependency Inversion Principle (DIP – Đảo ngược phụ thuộc):** Lớp cấp cao (`Drink`, `Order`) không phụ thuộc trực tiếp vào các lớp chi tiết cấp thấp (`Pearl`, `CreditCardPayment`), mà cả hai cùng phụ thuộc vào một giao diện trừu tượng (`Topping`, `PaymentMethod`) [1], [6].
 
 > *[Kiểm chứng: [1] Gamma et al. – Chương 1 (Program to an interface, not an implementation) | https://openlibrary.org/works/OL6030812W ; [6] Refactoring.Guru – Strategy | https://refactoring.guru/design-patterns/strategy]*
 
