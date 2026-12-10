@@ -67,16 +67,20 @@
 - **1. Mô tả bài toán:** Một hệ thống bán hàng cần có nhiều hình thức thanh toán khác nhau: Thẻ tín dụng (`CreditCard`), Thẻ ghi nợ (`DebitCard`), Quét mã QR (`QRPayment`) và Tiền mặt (`Cash`).
 - **2. Thiết kế sử dụng kế thừa:** Tạo lớp cha `Order` chứa thông tin giỏ hàng và tổng tiền, sau đó tạo các lớp con `CreditCardOrder`, `DebitCardOrder`, `QROrder`, `CashOrder` kế thừa `Order` và ghi đè hàm `pay()`.
 - **3. Hạn chế của thiết kế kế thừa:** Vi phạm IS-A: Một đơn hàng không phải là một thẻ tín dụng [7]. Nếu người dùng muốn đổi phương thức thanh toán ngay tại runtime thì hệ thống không thể chuyển đổi giữa hai đối tượng mà phải tạo lại cả đối tượng `Order` [1], [3]. Bên cạnh đó, nếu thêm một số loại đơn hàng như `OnlineOrder` và `StoreOrder`, số lớp con nhân lên thành 2 × 4 = 8 lớp.
-- **4. Thiết kế thay thế sử dụng composition:** Tách phần phương thức thanh toán thành lớp trừu tượng `PaymentMethod` (với `virtual bool pay(double amount) = 0;`) và 4 lớp cài đặt độc lập. Lớp `Order` chỉ giữ một con trỏ thành viên `PaymentMethod* paymentMethod_` (giải phóng ở hàm hủy `~Order()`) và ủy quyền cho thành viên này thực thi khi gọi `checkout()` [1], [6].
-- **5. So sánh và đánh giá:** Composition phù hợp hơn hẳn vì có mối quan hệ HAS-A được thể hiện rõ (`Order` thì có `PaymentMethod`), cho phép khách hàng đổi phương thức thanh toán lúc chạy, và thêm phương thức mới (ví điện tử, ...) mà không cần sửa lớp `Order` [3], [6]. *Đánh đổi:* phải định nghĩa thêm interface `PaymentMethod` và quản lý con trỏ đa hình; nếu hệ thống chỉ hỗ trợ cố định 1 hình thức thanh toán duy nhất thì cách này sẽ hơi dài dòng.
+- **4. Thiết kế thay thế sử dụng composition:** Tách phần phương thức thanh toán thành lớp trừu tượng `PaymentMethod` (với `virtual bool pay(double amount) = 0;`) và 4 lớp cài đặt độc lập. Lớp `Order` chỉ giữ một con trỏ `PaymentMethod* paymentMethods` (giải phóng ở hàm hủy `~Order()`) và ủy quyền cho thành viên này thực thi khi gọi `checkout()` [1], [6].
+- **5. So sánh và đánh giá:** 
+    - Composition phù hợp hơn hẳn vì có mối quan hệ HAS-A được thể hiện rõ (`Order` thì có `PaymentMethod`), cho phép khách hàng đổi phương thức thanh toán lúc chạy, và thêm phương thức mới (ví điện tử, ...) mà không cần sửa lớp `Order` [3], [6]. 
+    - *Đánh đổi:* phải định nghĩa thêm interface `PaymentMethod` và quản lý con trỏ đa hình; nếu hệ thống chỉ hỗ trợ cố định 1 hình thức thanh toán duy nhất thì cách này sẽ hơi dài dòng.
 
 ### Ví dụ 2: Hệ thống gửi thông báo đa kênh (Truyền thông)
 
-- **1. Mô tả bài toán:** Ứng dụng cần gửi cảnh báo hệ thống tới người dùng qua `Email`, `SMS`, `PushNotification`, và cho phép một cảnh báo có thể gửi đồng thời qua nhiều kênh tùy theo cấu hình người dùng.
+- **1. Mô tả bài toán:** Ứng dụng cần gửi cảnh báo hệ thống tới người dùng qua `Email`, `SMS`, `PushNotification`, và cho phép gửi qua nhiều kênh.
 - **2. Thiết kế sử dụng kế thừa:** Tạo lớp cơ sở `Notifier` với `send()`, rồi tạo lớp con `EmailNotifier`, `SMSNotifier`, `PushNotifier`. Khi cần gửi nhiều kênh cùng lúc, phải tạo thêm các lớp kết hợp như `EmailAndSMSNotifier`, `EmailAndPushNotifier`, `AllChannelsNotifier`.
-- **3. Hạn chế của thiết kế kế thừa:** Gây **bùng nổ lớp con** theo tổ hợp ($2^n - 1$ tổ hợp cho $n$ kênh) và lặp lại mã nguồn gửi tin ở các lớp tổ hợp [1], [3]. Nếu thêm kênh `Zalo` hoặc `Slack`, số lớp con tăng theo cấp số nhân.
-- **4. Thiết kế thay thế sử dụng composition:** Định nghĩa giao diện `INotifier` với `virtual void send(const std::string& msg) = 0;`. Lớp `NotificationService` chứa một danh sách `std::vector<INotifier*> channels_` (HAS-A nhiều kênh) và khi gửi chỉ cần duyệt vòng lặp gọi `channel->send(msg)` [1], [6].
-- **5. So sánh và đánh giá:** Composition loại bỏ hoàn toàn bùng nổ lớp con (chỉ cần $n$ lớp cho $n$ kênh thay vì $2^n - 1$), cho phép bật/tắt kênh gửi linh hoạt lúc runtime bằng cách thêm/xóa phần tử trong `vector` [1], [3]. *Đánh đổi:* tốn thêm chi phí quản lý danh sách đối tượng và cấp phát động nếu ứng dụng chỉ gửi qua đúng 1 kênh cố định.
+- **3. Hạn chế của thiết kế kế thừa:** bùng nổ lớp con: $2^n - 1$ tổ hợp cho $n$ kênh, và lặp lại mã nguồn gửi tin ở các lớp tổ hợp [1], [3]. Nếu thêm kênh `Zalo` hoặc `Slack`, số lớp con tăng theo cấp số nhân.
+- **4. Thiết kế thay thế sử dụng composition:** Định nghĩa giao diện `Notifier` với `virtual void send(const std::string& msg) = 0;`. Lớp `NotificationService` chứa một danh sách `std::vector<Notifier*> channels` và khi gửi chỉ cần duyệt vòng lặp gọi `channel->send(msg)` [1], [6].
+- **5. So sánh và đánh giá:** 
+    - Composition giúp tránh bùng nổ lớp con(chỉ cần n cho n kênh), cho phép bật/tắt kênh gửi linh hoạt lúc runtime.
+    - *Đánh đổi:* tốn thêm chi phí quản lý danh sách đối tượng và cấp phát động nếu ứng dụng chỉ gửi qua đúng 1 kênh cố định.
 
 ### Ví dụ 3: Đặt đồ uống + Topping (F&B - bán lẻ).
 
@@ -224,162 +228,181 @@ Jelly: 7000 đ
 
 ---
 
-## Phần 3 – Các vấn đề thiết kế và Tái cấu trúc (Refactoring)
+## Phần 3 – Các vấn đề thiết kế và Tái cấu trúc
 
 ### 3.1. Thảo luận các vấn đề do lạm dụng kế thừa
 
-- **1. Vấn đề lớp cơ sở mong manh (Fragile Base Class Problem):** Khi lớp con kế thừa và ghi đè các phương thức của lớp cha, lớp con bị phụ thuộc ngầm vào cách các phương thức trong lớp cha gọi lẫn nhau (self-use). Chỉ một thay đổi nhỏ về cài đặt nội bộ ở lớp cha cũng có thể phá vỡ hành vi đúng đắn của lớp con dù mã lớp con không đổi [2].
+- **1. Fragile Base Class Problem:** Khi lớp con kế thừa và ghi đè các phương thức của lớp cha, lớp con bị phụ thuộc vào cách các phương thức trong lớp cha gọi lẫn nhau. Chỉ cần có thay đổi nhỏ về cài đặt nội bộ ở lớp cha cũng có thể phá vỡ hành vi của lớp con dù mã nguồn lớp con không thay đổi [2].
 
-> *[Kiểm chứng: [2] Joshua Bloch – Effective Java Item 18 (Fragile Base Class & InstrumentedHashSet) | https://books.google.com/books?vid=ISBN9780134685991]*
+- **2. Bùng nổ lớp con (Subclass Explosion):** Xảy ra khi một đối tượng cần kết hợp nhiều đặc điểm hoặc tính năng độc lập với nhau (ví dụ: quán có M đồ uống, N topping). Nếu dùng kế thừa, ta buộc phải tạo ra lớp con cho từng cặp kết hợp ($M \times N$ lớp), khiến số lượng lớp tăng vọt và mã nguồn bị trùng lặp [1], [3].
 
-- **2. Bùng nổ lớp con (Subclass Explosion):** Khi một thực thể có từ hai chiều hành vi biến thiên độc lập trở lên (ví dụ: $M$ loại kết nối $\times$ $N$ chế độ nguồn), việc dùng kế thừa buộc phải tạo $M \times N$ lớp con để phủ hết các tổ hợp, làm mã nguồn phình to và trùng lặp logic [1], [3].
-
-> *[Kiểm chứng: [1] Gamma et al. – Chương 1 (Class explosion) | https://openlibrary.org/works/OL6030812W ; [3] Freeman & Robson – Chương 1 | https://books.google.com/books?vid=ISBN9781492078005]*
 
 - **3. Vi phạm Nguyên lý Thay thế Liskov (LSP) và quan hệ IS-A không phù hợp:** Lạm dụng kế thừa chỉ để tái sử dụng mã khiến lớp con kế thừa cả những phương thức không hợp nghĩa (ví dụ kinh điển `Stack` kế thừa `Vector` trong Java cho phép chèn/xóa phần tử tại vị trí bất kỳ, phá vỡ quy tắc LIFO [2]; hoặc `Square` kế thừa `Rectangle` trong C++ làm hỏng bất biến khi gọi `setWidth()` [7]). Khi đó, dùng lớp con thay cho lớp cha sẽ gây sai logic.
 
-> *[Kiểm chứng: [2] Bloch – Item 18 (Stack/Vector) | https://books.google.com/books?vid=ISBN9780134685991 ; [7] Meyers – Item 32 (Square/Rectangle & LSP) | https://www.informit.com/store/effective-cpp]*
-
-### 3.2. Nghiên cứu tình huống và Tái cấu trúc: Fragile Base Class Problem
+### 3.2. Nghiên cứu tình huống và Tái cấu trúc: Fragile Base Class Problem 
+```text
+* Ý tưởng được tham khảo từ sách Effective Java (joshua Bloch) - Item 18 [2]
+```
 
 - **1. Thiết kế ban đầu gặp vấn đề (dùng kế thừa):** Xây dựng lớp `CountingSetInherited` kế thừa `public SimpleSet` nhằm đếm tổng số lần phần tử được thêm vào thông qua hai hàm `add(int)` và `addAll(vector<int>)`. Để đếm đủ mọi trường hợp, `CountingSetInherited` ghi đè cả `add()` lẫn `addAll()`.
 
 **Sơ đồ lớp trước khi tái cấu trúc (Kế thừa)**
 
-```text
-SimpleSet
-  - items_ : vector<int>
-  + virtual add(int)
-  + virtual addAll(vector<int>)  [ben trong goi add()]
-        ^
-        | (public inheritance - IS-A)
-CountingSetInherited
-  - addCount_ : int
-  + add(int) override
-  + addAll(vector<int>) override  --> bi dem trung khi goi SimpleSet::addAll()
+```mermaid
+classDiagram
+    class SimpleSet {
+        -vector~int~ items
+        +virtual add(int value) void
+        +virtual addAll(vector~int~ values) void
+        +size() size_t
+    }
+    class CountingSetInherited {
+        -int addCount_
+        +add(int value) void
+        +addAll(vector~int~ values) void
+        +getAddCount() int
+    }
+    SimpleSet <|-- CountingSetInherited : IS-A 
 ```
 
-- **2. Bằng chứng cho thấy thiết kế có vấn đề:** Trong `SimpleSet::addAll()`, lớp cha cài đặt bằng cách lặp qua từng phần tử và gọi hàm ảo `add(v)`. Do đa hình động, lệnh `SimpleSet::addAll()` bên trong `CountingSetInherited::addAll()` lại gọi ngược về `CountingSetInherited::add()`, làm biến `addCount_` tăng **2 lần** cho mỗi phần tử. Khi thêm 3 phần tử `{10, 20, 30}`, kết quả thực tế thu được là `getAddCount() = 6` thay vì `3` (xem Console Output bên dưới).
-- **3. Tái cấu trúc (Refactor) bằng Composition + Forwarding:** Chuyển `CountingSetComposed` sang chứa một đối tượng `SimpleSet set_;` làm thành viên `private` (HAS-A) [2]. `CountingSetComposed` tự tăng `addCount_` rồi chuyển tiếp (forward) lời gọi sang `set_.add()` hoặc `set_.addAll()`. Vì không còn kế thừa và không dùng điều phối ảo lên lớp cha, `set_.addAll()` chỉ gọi `SimpleSet::add()` nội bộ chứ không gọi ngược vào `CountingSetComposed::add()` [2].
+- **2. Bằng chứng cho thấy thiết kế có vấn đề:** Trong `SimpleSet::addAll()`, lớp cha cài đặt bằng cách lặp qua từng phần tử và gọi hàm ảo `add(v)`. Do đa hình động, lệnh `SimpleSet::addAll()` bên trong `CountingSetInherited::addAll()` lại gọi ngược về `CountingSetInherited::add()`, làm biến `addCount` tăng **2 lần** cho mỗi phần tử. Khi thêm 3 phần tử `{10, 20, 30}`, kết quả thực tế thu được là `getAddCount() = 6` thay vì `3`.
+- **3. Tái cấu trúc bằng Composition + Forwarding:** Chuyển `CountingSetComposed` sang chứa một đối tượng `SimpleSet set` làm `private` [2]. `CountingSetComposed` tự tăng `addCount` rồi chuyển tiếp lời gọi sang `set.add()` hoặc `set.addAll()`. Vì không còn kế thừa, `set.addAll()` chỉ gọi `SimpleSet::add()` nội bộ chứ không gọi ngược vào `CountingSetComposed::add()` [2].
 
 **Sơ đồ lớp sau khi tái cấu trúc (Composition + Forwarding)**
 
-```text
-CountingSetComposed                 SimpleSet
-  - set_ : SimpleSet  <>--------->    - items_ : vector<int>
-  - addCount_ : int                   + virtual add(int)
-  + add(int)                          + virtual addAll(vector<int>)
-  + addAll(vector<int>)               + size() : size_t
-  + size() : size_t  [forward]
-  + getAddCount() : int
+```mermaid
+classDiagram
+    class CountingSetComposed {
+        -SimpleSet set
+        -int addCount
+        +add(int value) void
+        +addAll(vector~int~ values) void
+        +size() size_t
+        +getAddCount() int
+    }
+    class SimpleSet {
+        -vector~int~ items
+        +virtual add(int value) void
+        +virtual addAll(vector~int~ values) void
+        +size() size_t
+    }
+    CountingSetComposed *-- SimpleSet : HAS-A 
 ```
 
 **Tệp nguồn minh họa (Phần 3): part3_refactoring.cpp**
 
 ```cpp
-// Ho va ten: Dam Trung Nguyen
+//part3_refactoring.cpp
+// Họ và tên: Đàm Trung Nguyên
 // MSSV: 25120393
-// Chuong trinh minh hoa Phan 3: Fragile Base Class Problem (Ke thua) vs. Composition + Forwarding
+// Fragile base class problem
 
 #include <iostream>
 #include <vector>
 
-// Lop co so gia dinh: ben trong addAll() goi lai ham ao add()
+// Lớp cha
 class SimpleSet {
 private:
-    std::vector<int> items_;
+    std::vector<int> items;
 
 public:
     virtual void add(int value) {
-        items_.push_back(value);
+        items.push_back(value);
     }
 
     virtual void addAll(const std::vector<int>& values) {
         for (int v : values) {
-            add(v); // Goi ham ao add() -> gay loi cho lop con neu lop con override ca hai
+            add(v); // Gọi add() gây lỗi cho lớp con nếu lớp con override cả 2
         }
     }
 
-    std::size_t size() const { return items_.size(); }
+    std::size_t size() const {
+        return items.size();
+    }
     virtual ~SimpleSet() = default;
 };
 
-// 1. Thiet ke KE THUA bi loi Fragile Base Class
+// 1. Kế thừa bị lỗi fragile base class problem
 class CountingSetInherited : public SimpleSet {
 private:
-    int addCount_ = 0;
+    int addCount = 0;
 
 public:
     void add(int value) override {
-        ++addCount_;
+        ++addCount;
         SimpleSet::add(value);
     }
 
     void addAll(const std::vector<int>& values) override {
-        addCount_ += static_cast<int>(values.size());
-        SimpleSet::addAll(values); // SimpleSet::addAll lai goi CountingSetInherited::add!
+        addCount += static_cast<int>(values.size());
+        SimpleSet::addAll(values); // lúc này SimpleSet::addAll() lại gọi về CountingSetInherited::add(0)
     }
 
-    int getAddCount() const { return addCount_; }
+    int getAddCount() const { 
+        return addCount;
+    }
 };
 
-// 2. Tai cau truc bang COMPOSITION + FORWARDING (Wrapper)
+// 2. Tái cấu trúc bằng composition và forwarding
 class CountingSetComposed {
 private:
-    SimpleSet set_; // HAS-A: dong goi ben trong, khong ke thua
-    int addCount_ = 0;
+    SimpleSet set; // Không kế thừa, chỉ đóng gói bên trong
+    int addCount = 0;
 
 public:
     void add(int value) {
-        ++addCount_;
-        set_.add(value);
+        ++addCount;
+        set.add(value);
     }
 
     void addAll(const std::vector<int>& values) {
-        addCount_ += static_cast<int>(values.size());
-        set_.addAll(values); // Khong goi nguoc vao CountingSetComposed::add
+        addCount += static_cast<int>(values.size());
+        set.addAll(values); // Không gọi CountingSetComposed::add()
     }
 
-    int getAddCount() const { return addCount_; }
-    std::size_t size() const { return set_.size(); }
+    int getAddCount() const { 
+        return addCount; 
+    }
+    std::size_t size() const { 
+        return set.size(); 
+    }
 };
 
 int main() {
-    std::cout << "Ho ten: Dam Trung Nguyen | MSSV: 25120393\n";
-    std::cout << "=== Demo Fragile Base Class vs. Composition ===\n";
+    std::cout << "Họ và tên: Đàm Trung Nguyên | MSSV: 25120393\n";
+    std::cout << "=== Fragile Base Class vs Composition ===\n";
 
     std::vector<int> input = {10, 20, 30};
 
     CountingSetInherited badSet;
     badSet.addAll(input);
-    std::cout << "[Ke thua] So phan tu thuc te: " << badSet.size()
+    std::cout << "[Kế thừa] số phần tử thực tế: " << badSet.size()
               << " | getAddCount() = " << badSet.getAddCount()
-              << " (Ky vong: 3 -> SAI do dem trung!)\n";
+              << "\n";
 
     CountingSetComposed goodSet;
     goodSet.addAll(input);
-    std::cout << "[Composition] So phan tu thuc te: " << goodSet.size()
+    std::cout << "[Composition] số phần tử thực thế: " << goodSet.size()
               << " | getAddCount() = " << goodSet.getAddCount()
-              << " (Ky vong: 3 -> DUNG!)\n";
+              << "\n";
 
     return 0;
 }
+
 ```
 
 **Console Output thực tế (part3_refactoring.exe)**
 
 ```text
-Ho ten: Dam Trung Nguyen | MSSV: 25120393
-=== Demo Fragile Base Class vs. Composition ===
-[Ke thua] So phan tu thuc te: 3 | getAddCount() = 6 (Ky vong: 3 -> SAI do dem trung!)
-[Composition] So phan tu thuc te: 3 | getAddCount() = 3 (Ky vong: 3 -> DUNG!)
+Họ và tên: Đàm Trung Nguyên | MSSV: 25120393
+=== Fragile Base Class vs Composition ===
+[Kế thừa] số phần tử thực tế: 3 | getAddCount() = 6
+[Composition] số phần tử thực thế: 3 | getAddCount() = 3
 ```
 
 - **4. Đánh giá cải thiện và sự đánh đổi:**
-  - *Điểm cải thiện:* `CountingSetComposed` hoàn toàn miễn nhiễm với mọi thay đổi cài đặt bên trong `SimpleSet`, sửa dứt điểm lỗi đếm trùng và bảo toàn tính đóng gói [2].
-  - *Điểm trở nên khó hơn / dài dòng hơn:* Phải viết thêm các phương thức chuyển tiếp (forwarding boilerplate) cho mọi hàm công khai mà người dùng cần từ lớp gốc (ví dụ hàm `size()` trong `CountingSetComposed` phải tự viết lại để gọi `set_.size()`), đồng thời `CountingSetComposed` không còn là lớp con của `SimpleSet` nên không truyền trực tiếp vào hàm nhận `SimpleSet&` nếu không tách thêm giao diện chung [2].
-
-> *[Kiểm chứng: [2] Bloch – Item 18 (InstrumentedHashSet, Forwarding class & boilerplate trade-off) | https://books.google.com/books?vid=ISBN9780134685991]*
+  - *Điểm cải thiện:* `CountingSetComposed` hoàn toàn độc lập với mọi thay đổi cài đặt bên trong `SimpleSet`, sửa lỗi đếm trùng và bảo toàn tính đóng gói [2].
+  - *Đánh đổi:* Phải viết thêm các phương thức chuyển tiếp cho mọi hàm công khai mà người dùng cần từ lớp gốc (ví dụ hàm `size()` trong `CountingSetComposed` phải tự viết lại để gọi `set.size()`), đồng thời `CountingSetComposed` không còn là lớp con của `SimpleSet` nên không truyền trực tiếp vào hàm nhận `SimpleSet&` nếu không tách thêm giao diện chung [2].
 
 ---
 
@@ -387,7 +410,17 @@ Ho ten: Dam Trung Nguyen | MSSV: 25120393
 
 ### 4.1. Composition có luôn tốt hơn kế thừa không? Tại sao?
 
-**Không.** Composition không luôn tốt hơn kế thừa trong mọi trường hợp. Nếu mô hình nghiệp vụ có phân cấp tự nhiên, ổn định và lớp con thực sự là một chuyên biệt hóa của lớp cha (quan hệ IS-A chuẩn), kế thừa giúp mã ngắn gọn, tránh lặp hàm chuyển tiếp và thể hiện trực tiếp cấu trúc phân loại [4], [7]. Ví dụ: trong C++, các lớp ngoại lệ tùy biến kế thừa `std::runtime_error` (thuộc hệ thống `std::exception`) ngắn gọn và tự nhiên hơn nhiều so với việc bọc `std::runtime_error` bằng composition.
+**Không.** Composition không phải lúc nào cũng tốt hơn inheritance. Nếu vấn đề có mô hình phân cấp, và lớp con thật sự là một "lớp cha" thì việc sử dụng kế thừa phù hợp hơn composition, bởi kế thừa giúp mã nguồn ngắn gọn, tránh việc lặp lại hàm và thể hiện rõ cấu trúc phân cấp. [4], [7]. 
+ - Lấy ví dụ trong thực tế, ta có `hình tròn` là một `shape` thật sự (tức mối quan hệ IS-A bền vững), ta không bao giờ biến hình tròn thành các hình học khác trong lúc chạy. 
+ - Hay trong C++, ta có hệ thống ngoại lệ - exceptions: xét đoạn mã ví dụ [4]:
+ ```cpp
+class invalidFunds : public std::runtime_error {
+public:
+    invalidFunds() : std::runtime_error("Số dư không đủ!") {}
+}
+ ```
+ Ở đây, invalidFunds
+
 
 > *[Kiểm chứng: [4] C++ Core Guidelines C.120 | https://isocpp.github.io/CppCoreGuidelines/CppCoreGuidelines#c120-use-class-hierarchies-to-represent-concepts-with-inherent-hierarchical-structure-only ; [7] Meyers – Item 32 | https://www.informit.com/store/effective-cpp]*
 
