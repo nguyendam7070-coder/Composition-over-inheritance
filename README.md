@@ -8,7 +8,7 @@
 
 ## Cấu trúc thư mục
 
-- [`25120393/report.md`](25120393/report.md): Nội dung báo cáo chính (Phần 1–5, Tài liệu tham khảo và Cam kết sử dụng AI).
+- [`25120393/report.md`](25120393/report.md): Nội dung báo cáo chính 
 - [`25120393/src/`](25120393/src/README.md): Mã nguồn C++17 minh họa và hướng dẫn biên dịch.
   - `25120393/src/ex3_ordertopping.cpp`: Minh họa Phần 2 – Ví dụ 3 (Đặt đồ uống kèm topping dùng Composition).
   - `25120393/src/part3_refactoring.cpp`: Minh họa Phần 3 – *Fragile Base Class Problem* và tái cấu trúc bằng *Composition + Forwarding*.
