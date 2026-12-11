@@ -29,7 +29,7 @@
 - **Mối quan hệ IS-A:** Mọi đối tượng thuộc lớp con đều có thể dùng thay thế cho lớp cha trong mọi ngữ cảnh (kế thừa public) [7]. *Ví dụ:* `Dog` kế thừa `public Animal` (mọi hành vi của `Animal` đều đúng với `Dog`). *Ví dụ sai:* `Square` kế thừa `public Rectangle`, nhìn có vẻ hình vuông là một hình chữ nhật, nhưng khi thay đổi chiều cao hoặc chiều rộng trên đối tượng `Square` thì tính độc lập giữa chiều cao và chiều rộng của `Rectangle` bị phá vỡ [7].
 
 
-### 1.2. Thành phần / Hợp thành (Composition)
+### 1.2. Composition
 
 - **Composition là gì?** Composition là kỹ thuật thiết kế mà trong đó một lớp mới không kế thừa lớp có sẵn, mà kết hợp hoặc chứa đối tượng trong nó, hay lưu chúng làm thuộc tính `private` để tạo thành một chức năng phức tạp hơn [1], [7].
 - **Composition khác với kế thừa như thế nào?** Kế thừa là *white-box reuse* và cố định ở thời điểm biên dịch. Ngược lại, composition là *black-box reuse*: lớp chứa chỉ tương tác với thành phần qua phương thức công khai, không phụ thuộc cài đặt bên trong và có thể thay đổi thành phần linh hoạt lúc chạy [1], [3].
@@ -404,7 +404,7 @@ Họ và tên: Đàm Trung Nguyên | MSSV: 25120393
 
 ---
 
-## Phần 4 – Tư duy phản biện và Đánh đổi (Trade-offs)
+## Phần 4 – Phản biện và Đánh đổi
 
 ### 4.1. Composition có luôn tốt hơn kế thừa không? Tại sao?
 
