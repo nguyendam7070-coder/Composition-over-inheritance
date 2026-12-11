@@ -8,20 +8,19 @@
 
 ## Cấu trúc thư mục
 
-- [`25120393/report.md`](25120393/report.md): Nội dung báo cáo chính 
-- [`25120393/src/`](25120393/src/README.md): Mã nguồn C++17 minh họa và hướng dẫn biên dịch.
-  - `25120393/src/ex3_ordertopping.cpp`: Minh họa Phần 2 – Ví dụ 3 (Đặt đồ uống kèm topping dùng Composition).
-  - `25120393/src/part3_refactoring.cpp`: Minh họa Phần 3 – *Fragile Base Class Problem* và tái cấu trúc bằng *Composition + Forwarding*.
-  - `25120393/src/part4_4_shape_inheritance.cpp`: Minh họa Phần 4.4 – Kế thừa hợp lý khi có quan hệ IS-A thật sự (`Shape`).
-  - `25120393/src/part4_5_strategy_decorator.cpp`: Minh họa Phần 4.5 – Kết hợp mẫu thiết kế Strategy và Decorator.
-  - `25120393/src/part4_6_ocp_dip.cpp`: Minh họa Phần 4.6 – Tuân thủ nguyên lý OCP và DIP bằng Composition.
-- [`Composition_over_inheritance_assignment.md`](Composition_over_inheritance_assignment.md) / [`Composition_over_inheritance_assignment_vi.md`](Composition_over_inheritance_assignment_vi.md): Đề bài gốc (tiếng Anh / tiếng Việt).
-- [`reference.md`](reference.md): Danh sách tài liệu tham khảo kiểm chứng.
+- [`report.md`](report.md): Nội dung báo cáo chính
+- [`report.pdf`](report.pdf): Bản PDF nộp bài
+- [`src/`](src/README.md): Mã nguồn C++17 minh họa và hướng dẫn biên dịch.
+  - `src/ex3_ordertopping.cpp`: Minh họa Phần 2 – Ví dụ 3 (Đặt đồ uống kèm topping dùng Composition).
+  - `src/part3_refactoring.cpp`: Minh họa Phần 3 – *Fragile Base Class Problem* và tái cấu trúc bằng *Composition + Forwarding*.
+  - `src/part4_4_shape_inheritance.cpp`: Minh họa Phần 4.4 – Kế thừa hợp lý khi có quan hệ IS-A thật sự (`Shape`).
+  - `src/part4_5_strategy_decorator.cpp`: Minh họa Phần 4.5 – Kết hợp mẫu thiết kế Strategy và Decorator.
+  - `src/part4_6_ocp_dip.cpp`: Minh họa Phần 4.6 – Tuân thủ nguyên lý OCP và DIP bằng Composition.
 
 ## Biên dịch và chạy mã nguồn (C++17)
 
 ```bash
-cd 25120393/src
+cd src
 
 g++ -std=c++17 -Wall -Wextra ex3_ordertopping.cpp -o ex3_ordertopping
 ./ex3_ordertopping
