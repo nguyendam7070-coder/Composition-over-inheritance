@@ -8,30 +8,33 @@
 
 ## Cấu trúc thư mục
 
-- [`report.md`](report.md): Nội dung báo cáo chính (đã chuyển đổi từ `report_complete.docx` để dễ theo dõi thay đổi trên Git).
-- [`report_complete.docx`](report_complete.docx): Bản Word của báo cáo.
-- [`src/`](src/README.md): Mã nguồn C++17 minh họa và hướng dẫn biên dịch.
-  - `src/example3_smarthome.cpp`: Minh họa Phần 2 – Ví dụ 3 (`SmartLamp` dùng Composition).
-  - `src/part3_refactoring.cpp`: Minh họa Phần 3 – *Fragile Base Class Problem* và tái cấu trúc bằng *Composition + Forwarding*.
+- [`25120393/report.md`](25120393/report.md): Nội dung báo cáo chính (Phần 1–5, Tài liệu tham khảo và Cam kết sử dụng AI).
+- [`25120393/src/`](25120393/src/README.md): Mã nguồn C++17 minh họa và hướng dẫn biên dịch.
+  - `25120393/src/ex3_ordertopping.cpp`: Minh họa Phần 2 – Ví dụ 3 (Đặt đồ uống kèm topping dùng Composition).
+  - `25120393/src/part3_refactoring.cpp`: Minh họa Phần 3 – *Fragile Base Class Problem* và tái cấu trúc bằng *Composition + Forwarding*.
+  - `25120393/src/part4_4_shape_inheritance.cpp`: Minh họa Phần 4.4 – Kế thừa hợp lý khi có quan hệ IS-A thật sự (`Shape`).
+  - `25120393/src/part4_5_strategy_decorator.cpp`: Minh họa Phần 4.5 – Kết hợp mẫu thiết kế Strategy và Decorator.
+  - `25120393/src/part4_6_ocp_dip.cpp`: Minh họa Phần 4.6 – Tuân thủ nguyên lý OCP và DIP bằng Composition.
 - [`Composition_over_inheritance_assignment.md`](Composition_over_inheritance_assignment.md) / [`Composition_over_inheritance_assignment_vi.md`](Composition_over_inheritance_assignment_vi.md): Đề bài gốc (tiếng Anh / tiếng Việt).
 - [`reference.md`](reference.md): Danh sách tài liệu tham khảo kiểm chứng.
-
-## Tiến độ thực hiện
-
-- [x] Phần 1 – Các khái niệm nền tảng (Inheritance, Composition, bảng so sánh, nguyên lý)
-- [x] Phần 2 – Ví dụ thực tiễn (3 lĩnh vực khác nhau + mã nguồn C++17 `example3_smarthome.cpp`)
-- [x] Phần 3 – Các vấn đề thiết kế và Tái cấu trúc (`part3_refactoring.cpp` + sơ đồ lớp)
-- [x] Phần 4 – Tư duy phản biện và Đánh đổi (Trade-offs)
-- [ ] Phần 5 – Kết luận cá nhân (sinh viên tự viết)
-- [ ] Rà soát trích dẫn, xóa các dòng `[Kiểm chứng: ...]` và xuất bản PDF nộp bài
 
 ## Biên dịch và chạy mã nguồn (C++17)
 
 ```bash
-cd src
-g++ -std=c++17 -Wall -Wextra example3_smarthome.cpp -o example3_smarthome
-./example3_smarthome
+cd 25120393/src
+
+g++ -std=c++17 -Wall -Wextra ex3_ordertopping.cpp -o ex3_ordertopping
+./ex3_ordertopping
 
 g++ -std=c++17 -Wall -Wextra part3_refactoring.cpp -o part3_refactoring
 ./part3_refactoring
+
+g++ -std=c++17 -Wall -Wextra part4_4_shape_inheritance.cpp -o part4_4_shape_inheritance
+./part4_4_shape_inheritance
+
+g++ -std=c++17 -Wall -Wextra part4_5_strategy_decorator.cpp -o part4_5_strategy_decorator
+./part4_5_strategy_decorator
+
+g++ -std=c++17 -Wall -Wextra part4_6_ocp_dip.cpp -o part4_6_ocp_dip
+./part4_6_ocp_dip
 ```

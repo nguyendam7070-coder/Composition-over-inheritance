@@ -82,9 +82,9 @@ public:
 
     // xuất hóa đơn
     void printOrder() const {
-        std::cout << "Món: " << drinkName << ":" << drinkPrice << " đ\n";
+        std::cout << "Món: " << drinkName << ": " << drinkPrice << " VND\n";
         for (const Topping* t : toppings) {
-            std::cout << t->name() << ": " << t->price() << " đ\n";
+            std::cout << t->name() << ": " << t->price() << " VND\n";
         }
         std::cout << "=> Tổng tiền: " << totalPrice() << " VND\n";
     }
