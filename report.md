@@ -6,7 +6,7 @@
 - **Lớp:** 25CTT5
 - **Ngôn ngữ cài đặt:** C++ (C++17)
 - **Ngày hoàn thành:** 11/12/2026
-
+- **Mã nguồn (GitHub):** https://github.com/nguyendam7070-coder/Composition-over-inheritance
 ---
 
 ## Phần 1 – Các khái niệm nền tảng
